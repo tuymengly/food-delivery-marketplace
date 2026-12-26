@@ -1,96 +1,151 @@
-import React, { useState, useEffect } from 'react';
-import { User, Bell, Shield, Save, Loader2, KeyRound, CheckCircle2, AlertCircle } from 'lucide-react';
-import { getAdminProfile, updateAdminProfile, updateAdminPassword } from '../../../services/adminService';
+import { useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  Bell,
+  CheckCircle2,
+  KeyRound,
+  Loader2,
+  Save,
+  Shield,
+  User,
+} from 'lucide-react';
+import {
+  getAdminProfile,
+  updateAdminPassword,
+  updateAdminProfile,
+} from '../../../services/adminService';
+
+const defaultNotifications = {
+  emailAlerts: true,
+  newOrderAlerts: true,
+  newRestaurantAlerts: false,
+};
+
+const readNotifications = () => {
+  try {
+    const saved = localStorage.getItem('admin_notifications');
+    return saved ? { ...defaultNotifications, ...JSON.parse(saved) } : defaultNotifications;
+  } catch {
+    return defaultNotifications;
+  }
+};
+
+const profileFromResponse = (response) => response.data?.data || response.data || {};
+
+const emptyPasswords = {
+  currentPassword: '',
+  newPassword: '',
+  confirmPassword: '',
+};
+
+const inputClass = 'dashboard-input mt-1 w-full px-3 py-2.5 text-sm text-slate-900';
+const labelClass = 'block text-xs font-semibold text-slate-600';
+
+function SectionHeading({ icon: Icon, title, description }) {
+  return (
+    <div className="flex items-start gap-3 border-b border-slate-200 pb-4">
+      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center bg-blue-50 text-[#2563EB]">
+        <Icon size={18} aria-hidden="true" />
+      </span>
+      <div>
+        <h2 className="text-base font-bold text-slate-900">{title}</h2>
+        {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
+      </div>
+    </div>
+  );
+}
+
+function ToggleRow({ title, description, checked, onChange }) {
+  return (
+    <div className="flex items-center justify-between gap-5 py-3">
+      <div>
+        <p className="text-sm font-medium text-slate-800">{title}</p>
+        {description && <p className="mt-1 text-xs text-slate-500">{description}</p>}
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={title}
+        onClick={onChange}
+        className={`relative inline-flex h-6 w-11 shrink-0 items-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+          checked ? 'border-[#163A63] bg-[#163A63]' : 'border-slate-300 bg-slate-200'
+        }`}
+      >
+        <span
+          className={`inline-block h-4 w-4 bg-white shadow-sm transition-transform ${
+            checked ? 'translate-x-6' : 'translate-x-1'
+          }`}
+        />
+      </button>
+    </div>
+  );
+}
 
 export default function Settings() {
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [pwdSubmitting, setPwdSubmitting] = useState(false);
-  const [toast, setToast] = useState('');
+  const [notice, setNotice] = useState('');
   const [profileError, setProfileError] = useState('');
   const [pwdError, setPwdError] = useState('');
+  const [profile, setProfile] = useState({ name: '', email: '', role: 'Admin' });
+  const [notifications, setNotifications] = useState(readNotifications);
+  const [passwords, setPasswords] = useState(emptyPasswords);
 
-  const showToast = (message) => {
-    setToast(message);
-    setTimeout(() => setToast(''), 3000);
-  };
-
-  // Profile State
-  const [profile, setProfile] = useState({
-    name: '',
-    email: '',
-    role: 'Super Admin',
-  });
-
-  // Notifications State
-  const [notifications, setNotifications] = useState(() => {
-    const saved = localStorage.getItem('admin_notifications');
-    return saved ? JSON.parse(saved) : {
-      emailAlerts: true,
-      newOrderAlerts: true,
-      newRestaurantAlerts: false,
-    };
-  });
-
-  // Password State
-  const [passwords, setPasswords] = useState({
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: '',
-  });
-
-  // Fetch Current Profile Data ពី API ពេលទំព័រត្រូវបាន Load
   useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        setLoading(true);
-        const res = await getAdminProfile();
-        const userData = res.data.data || res.data; // ទាញយកទិន្នន័យតាមទម្រង់ Response របស់ Backend
-        
-        if (userData) {
-          setProfile({
-            name: userData.name || '',
-            email: userData.email || '',
-            role: userData.role || 'Super Admin',
-          });
+    let mounted = true;
+
+    getAdminProfile()
+      .then((response) => {
+        if (!mounted) return;
+        const user = profileFromResponse(response);
+        setProfile({
+          name: user.name || '',
+          email: user.email || '',
+          role: user.role || 'Admin',
+        });
+      })
+      .catch((error) => {
+        if (mounted) {
+          setProfileError(error.response?.data?.message || 'Could not load your profile.');
         }
-      } catch (error) {
-        console.error('Failed to load profile:', error);
-        setProfileError('Could not load your profile. Please refresh the page.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProfile();
-  }, []);
-
-  const handleSaveProfile = async (e) => {
-    e.preventDefault();
-    setProfileError('');
-    try {
-      setSubmitting(true);
-
-      localStorage.setItem('admin_notifications', JSON.stringify(notifications));
-
-      await updateAdminProfile({
-        name: profile.name,
-        email: profile.email,
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
       });
 
-      showToast('Settings saved successfully!');
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const handleSaveSettings = async (event) => {
+    event.preventDefault();
+    setProfileError('');
+    setNotice('');
+
+    try {
+      setSubmitting(true);
+      localStorage.setItem('admin_notifications', JSON.stringify(notifications));
+      await updateAdminProfile({ name: profile.name, email: profile.email });
+      setNotice('Settings saved successfully.');
     } catch (error) {
-      console.error('Save failed:', error);
-      setProfileError(error.response?.data?.message || error.response?.data?.error || 'Could not save your settings. Please try again.');
+      setProfileError(
+        error.response?.data?.message ||
+          error.response?.data?.error ||
+          'Could not save your settings. Please try again.',
+      );
     } finally {
       setSubmitting(false);
     }
   };
 
-  // Change Password
-  const handleChangePassword = async (e) => {
-    e.preventDefault();
+  const handleChangePassword = async (event) => {
+    event.preventDefault();
     setPwdError('');
+    setNotice('');
+
     if (passwords.newPassword !== passwords.confirmPassword) {
       setPwdError('New password and confirmation do not match.');
       return;
@@ -101,14 +156,16 @@ export default function Settings() {
       await updateAdminPassword({
         current_password: passwords.currentPassword,
         new_password: passwords.newPassword,
-        new_password_confirmation: passwords.confirmPassword, // required if the backend validates confirmation
+        new_password_confirmation: passwords.confirmPassword,
       });
-
-      showToast('Password updated successfully!');
-      setPasswords({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setPasswords(emptyPasswords);
+      setNotice('Password changed successfully.');
     } catch (error) {
-      console.error('Password change failed:', error);
-      setPwdError(error.response?.data?.message || error.response?.data?.error || 'Current password is incorrect, or something went wrong.');
+      setPwdError(
+        error.response?.data?.message ||
+          error.response?.data?.error ||
+          'Could not change your password. Please try again.',
+      );
     } finally {
       setPwdSubmitting(false);
     }
@@ -116,188 +173,202 @@ export default function Settings() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20 text-slate-500 gap-2">
-        <Loader2 size={24} className="animate-spin text-orange-600" />
+      <div className="flex items-center gap-2 py-20 text-sm text-slate-500">
+        <Loader2 size={18} className="animate-spin text-[#2563EB]" aria-hidden="true" />
         Loading settings...
       </div>
     );
   }
 
+  const displayRole = profile.role
+    .replace(/[_-]+/g, ' ')
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
   return (
-    <div className="space-y-6 max-w-4xl p-4 sm:p-6">
-      {/* Toast Notification */}
-      {toast && (
-        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-slate-900 text-white text-xs font-semibold rounded-xl shadow-xl transition-all">
-          <CheckCircle2 size={16} className="text-emerald-400" />
-          <span>{toast}</span>
+    <div className="max-w-4xl space-y-8 p-1 sm:p-2">
+      <header className="border-b border-slate-300 pb-5">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#2563EB]">System</p>
+        <h1 className="mt-1 text-2xl font-bold text-[#0B1F3A]">Settings</h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Manage your admin profile, notifications, and account security.
+        </p>
+      </header>
+
+      {notice && (
+        <div
+          role="status"
+          className="flex items-center gap-2 border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800"
+        >
+          <CheckCircle2 size={16} className="shrink-0" aria-hidden="true" />
+          {notice}
         </div>
       )}
 
-      {/* Title */}
-      <div>
-        <h2 className="text-2xl font-bold text-slate-900">Settings</h2>
-        <p className="text-sm text-slate-500">Manage your system preferences and profile</p>
-      </div>
+      <form onSubmit={handleSaveSettings} className="space-y-8">
+        <section className="border-b border-slate-300 pb-8">
+          <SectionHeading
+            icon={User}
+            title="Admin profile"
+            description="Update the account details used for your admin access."
+          />
 
-      <form onSubmit={handleSaveProfile} className="space-y-6">
-        {profileError && (
-          <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-xs flex items-center gap-2">
-            <AlertCircle size={16} className="shrink-0" />
-            <span>{profileError}</span>
+          {profileError && (
+            <div
+              role="alert"
+              className="mt-5 flex items-center gap-2 border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"
+            >
+              <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
+              {profileError}
+            </div>
+          )}
+
+          <div className="grid gap-5 py-5 sm:grid-cols-2">
+            <div>
+              <label className={labelClass} htmlFor="admin-settings-name">Full name</label>
+              <input
+                id="admin-settings-name"
+                type="text"
+                required
+                autoComplete="name"
+                value={profile.name}
+                onChange={(event) => setProfile({ ...profile, name: event.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="admin-settings-email">Email address</label>
+              <input
+                id="admin-settings-email"
+                type="email"
+                required
+                autoComplete="email"
+                value={profile.email}
+                onChange={(event) => setProfile({ ...profile, email: event.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <span className={labelClass}>Account role</span>
+              <div className="mt-1 inline-flex border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-[#163A63]">
+                {displayRole}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="border-b border-slate-300 pb-8">
+          <SectionHeading
+            icon={Bell}
+            title="Notifications"
+            description="Choose which platform updates you want to receive."
+          />
+
+          <div className="divide-y divide-slate-200 py-1">
+            <ToggleRow
+              title="System email alerts"
+              description="Receive important notices about your admin account."
+              checked={notifications.emailAlerts}
+              onChange={() => setNotifications({ ...notifications, emailAlerts: !notifications.emailAlerts })}
+            />
+            <ToggleRow
+              title="New order alerts"
+              description="Get notified when customers place new orders."
+              checked={notifications.newOrderAlerts}
+              onChange={() => setNotifications({ ...notifications, newOrderAlerts: !notifications.newOrderAlerts })}
+            />
+            <ToggleRow
+              title="Restaurant registration alerts"
+              description="Get notified when a restaurant applies to join."
+              checked={notifications.newRestaurantAlerts}
+              onChange={() => setNotifications({ ...notifications, newRestaurantAlerts: !notifications.newRestaurantAlerts })}
+            />
+          </div>
+
+          <div className="flex justify-end pt-4">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex items-center gap-2 bg-[#0B1F3A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#163A63] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {submitting ? (
+                <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+              ) : (
+                <Save size={16} aria-hidden="true" />
+              )}
+              Save settings
+            </button>
+          </div>
+        </section>
+      </form>
+
+      <form onSubmit={handleChangePassword} className="pb-2">
+        <SectionHeading
+          icon={Shield}
+          title="Password and security"
+          description="Change the password for your administrator account."
+        />
+
+        {pwdError && (
+          <div
+            role="alert"
+            className="mt-5 flex items-center gap-2 border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"
+          >
+            <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
+            {pwdError}
           </div>
         )}
 
-        {/* Profile Settings */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-            <div className="flex items-center gap-3">
-              <User size={20} className="text-orange-600" />
-              <h3 className="font-bold text-slate-900 text-base">Admin Profile</h3>
-            </div>
-            <span className="text-xs px-2.5 py-1 bg-orange-100 text-orange-600 font-semibold rounded-full">
-              {profile.role}
-            </span>
+        <div className="grid gap-5 py-5 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label className={labelClass} htmlFor="admin-current-password">Current password</label>
+            <input
+              id="admin-current-password"
+              type="password"
+              required
+              autoComplete="current-password"
+              value={passwords.currentPassword}
+              onChange={(event) => setPasswords({ ...passwords, currentPassword: event.target.value })}
+              className={inputClass}
+            />
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
-              <input
-                type="text"
-                required
-                value={profile.name}
-                onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-                className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
-              <input
-                type="email"
-                required
-                value={profile.email}
-                onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500"
-              />
-            </div>
+          <div>
+            <label className={labelClass} htmlFor="admin-new-password">New password</label>
+            <input
+              id="admin-new-password"
+              type="password"
+              required
+              autoComplete="new-password"
+              value={passwords.newPassword}
+              onChange={(event) => setPasswords({ ...passwords, newPassword: event.target.value })}
+              className={inputClass}
+            />
           </div>
-        </div>
-
-        {/* Notifications Settings */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs space-y-4">
-          <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-            <Bell size={20} className="text-orange-600" />
-            <h3 className="font-bold text-slate-900 text-base">Notifications Preference</h3>
-          </div>
-
-          <div className="space-y-3">
-            <label className="flex items-center justify-between cursor-pointer hover:bg-slate-50 p-2 rounded-xl transition">
-              <span className="text-sm text-slate-700">Receive system email alerts</span>
-              <span
-                role="switch"
-                aria-checked={notifications.emailAlerts}
-                onClick={() => setNotifications({ ...notifications, emailAlerts: !notifications.emailAlerts })}
-                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${notifications.emailAlerts ? 'bg-orange-600' : 'bg-slate-200'}`}
-              >
-                <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${notifications.emailAlerts ? 'translate-x-4' : 'translate-x-1'}`} />
-              </span>
-            </label>
-            <label className="flex items-center justify-between cursor-pointer hover:bg-slate-50 p-2 rounded-xl transition">
-              <span className="text-sm text-slate-700">Instant notification for new orders</span>
-              <span
-                role="switch"
-                aria-checked={notifications.newOrderAlerts}
-                onClick={() => setNotifications({ ...notifications, newOrderAlerts: !notifications.newOrderAlerts })}
-                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${notifications.newOrderAlerts ? 'bg-orange-600' : 'bg-slate-200'}`}
-              >
-                <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${notifications.newOrderAlerts ? 'translate-x-4' : 'translate-x-1'}`} />
-              </span>
-            </label>
-            <label className="flex items-center justify-between cursor-pointer hover:bg-slate-50 p-2 rounded-xl transition">
-              <span className="text-sm text-slate-700">Alert when new restaurant registers</span>
-              <span
-                role="switch"
-                aria-checked={notifications.newRestaurantAlerts}
-                onClick={() => setNotifications({ ...notifications, newRestaurantAlerts: !notifications.newRestaurantAlerts })}
-                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${notifications.newRestaurantAlerts ? 'bg-orange-600' : 'bg-slate-200'}`}
-              >
-                <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${notifications.newRestaurantAlerts ? 'translate-x-4' : 'translate-x-1'}`} />
-              </span>
-            </label>
+          <div>
+            <label className={labelClass} htmlFor="admin-confirm-password">Confirm new password</label>
+            <input
+              id="admin-confirm-password"
+              type="password"
+              required
+              autoComplete="new-password"
+              value={passwords.confirmPassword}
+              onChange={(event) => setPasswords({ ...passwords, confirmPassword: event.target.value })}
+              className={inputClass}
+            />
           </div>
         </div>
 
-        {/* Action Button */}
         <div className="flex justify-end">
           <button
             type="submit"
-            disabled={submitting}
-            className="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-6 py-2.5 rounded-xl font-semibold text-sm transition shadow-xs cursor-pointer disabled:opacity-50"
-          >
-            {submitting ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
-            Save Preferences
-          </button>
-        </div>
-      </form>
-
-      {/* Change Password Form */}
-      <form onSubmit={handleChangePassword} className="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs space-y-4">
-        <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-          <Shield size={20} className="text-orange-600" />
-          <h3 className="font-bold text-slate-900 text-base">Security & Password</h3>
-        </div>
-
-        {pwdError && (
-          <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-xs flex items-center gap-2">
-            <AlertCircle size={16} className="shrink-0" />
-            <span>{pwdError}</span>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Current Password</label>
-            <input
-              type="password"
-              required
-              value={passwords.currentPassword}
-              onChange={(e) => setPasswords({ ...passwords, currentPassword: e.target.value })}
-              placeholder="••••••••"
-              className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">New Password</label>
-            <input
-              type="password"
-              required
-              value={passwords.newPassword}
-              onChange={(e) => setPasswords({ ...passwords, newPassword: e.target.value })}
-              placeholder="••••••••"
-              className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Confirm New Password</label>
-            <input
-              type="password"
-              required
-              value={passwords.confirmPassword}
-              onChange={(e) => setPasswords({ ...passwords, confirmPassword: e.target.value })}
-              placeholder="••••••••"
-              className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500"
-            />
-          </div>
-        </div>
-
-        <div className="flex justify-end pt-2">
-          <button
-            type="submit"
             disabled={pwdSubmitting}
-            className="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-5 py-2 rounded-xl font-semibold text-xs sm:text-sm transition cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#0B1F3A] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {pwdSubmitting ? <Loader2 size={16} className="animate-spin" /> : <KeyRound size={16} />}
-            Update Password
+            {pwdSubmitting ? (
+              <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+            ) : (
+              <KeyRound size={16} aria-hidden="true" />
+            )}
+            Update password
           </button>
         </div>
       </form>

@@ -20,7 +20,7 @@
 // value) - kept here so this module has no imports of its own and therefore
 // no circular dependency on the axios client.
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api';
+  import.meta.env.VITE_API_BASE_URL || '/api';
 
 const TOKEN_STORAGE_KEY = 'token';
 
@@ -122,7 +122,7 @@ export const clearSession = () => {
 // Where the customer portal lives. Env-driven so the same code works for
 // http://localhost:5174 in development and the Render URL in production.
 export const CUSTOMER_APP_URL = (
-  import.meta.env.VITE_CUSTOMER_APP_URL || 'http://localhost:5174'
+  import.meta.env.VITE_CUSTOMER_APP_URL || ''
 ).replace(/\/+$/, '');
 
 // Where each role's dashboard lives inside this app. Centralised so App.jsx,

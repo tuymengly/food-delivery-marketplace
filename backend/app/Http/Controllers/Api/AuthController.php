@@ -101,12 +101,9 @@ class AuthController extends Controller
     /**
      * Verify a password and, on success, issue a Sanctum token directly.
      *
-     * Email/password login is intentionally single-factor - unlike
-     * register() and GoogleAuthController's callback(), which both require
-     * an OTP challenge before a token is issued, a correct password alone
-     * is enough here. OTP still guards registration, Google sign-in, and
-     * password reset (see OtpService) - it was deliberately removed from
-     * this endpoint only.
+     * Email/password login is intentionally single-factor. A correct
+     * password alone is enough here. OTP still guards registration and
+     * password reset (see OtpService).
      */
     public function login(Request $request): JsonResponse
     {

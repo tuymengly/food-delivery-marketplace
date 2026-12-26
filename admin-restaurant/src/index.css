@@ -1,5 +1,29 @@
 @import "tailwindcss";
 
+@font-face {
+	font-family: "Noto Sans Khmer";
+	src: url("/fonts/NotoSansKhmer-Regular.ttf") format("truetype");
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	unicode-range: U+1780-17FF, U+19E0-19FF;
+}
+
+@theme {
+	--font-sans: "Noto Sans Khmer", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+		"Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+		"Segoe UI Symbol", "Noto Color Emoji";
+}
+
+@font-face {
+	font-family: "Noto Sans Khmer";
+	src: url("/fonts/NotoSansKhmer-Bold.ttf") format("truetype");
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	unicode-range: U+1780-17FF, U+19E0-19FF;
+}
+
 :root {
 	--brand-navy: #0b1f3a;
 	--brand-blue: #163a63;
@@ -20,7 +44,7 @@
 		margin: 0;
 		background: var(--canvas);
 		color: var(--ink);
-		font-family: Inter, "Segoe UI", sans-serif;
+		font-family: "Noto Sans Khmer", Inter, "Segoe UI", sans-serif;
 		-webkit-font-smoothing: antialiased;
 	}
 
@@ -30,6 +54,7 @@
 	select {
 		font: inherit;
 	}
+
 }
 
 @layer components {

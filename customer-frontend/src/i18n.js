@@ -37,8 +37,7 @@ i18n
     }
   });
 
-// Keeps <html lang> in sync with i18next so the ":lang(km)" CSS rule applies
-// and Khmer text renders with the "Khmer" font on every page.
+// Keep <html lang> in sync with i18next for language-aware rendering.
 const syncDocumentLanguage = (lng) => {
   if (typeof document !== 'undefined' && document.documentElement) {
     document.documentElement.lang = lng === 'km' || lng === 'kh' ? 'km' : 'en';

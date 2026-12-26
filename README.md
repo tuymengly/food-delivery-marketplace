@@ -3,9 +3,10 @@ A medium-sized Food Delivery Marketplace web application built by a 3-member tea
 
 ## Local development
 
-This repo has three independent apps: `backend/` (Laravel), `customer-frontend/`,
-and `admin-restaurant/` (both React + Vite). To install and run all three
-together with one command, see **[DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md)**.
+This repository has three code apps: `backend/` (Laravel), `customer-frontend/`,
+and `admin-restaurant/` (both React + Vite). They share one browser URL during
+development and are bundled behind one host for production. See
+**[DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md)** for setup and the single entry URL.
 
 Quick start (after first-time setup):
 

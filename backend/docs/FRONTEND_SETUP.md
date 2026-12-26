@@ -87,15 +87,20 @@ API endpoints are under `/api`, for example:
 http://127.0.0.1:8000/api/foods
 ```
 
-## 5. Configure The Frontend API Base URL
+## 5. Configure the Frontend API Base URL
 
-Use one frontend environment variable for the API base URL.
+Set `VITE_API_BASE_URL` at frontend build time. For local development, use:
 
 Example:
 
 ```text
 VITE_API_BASE_URL=http://127.0.0.1:8000/api
 ```
+
+When a reverse proxy serves the frontend and Laravel API on one host, the
+relative value `/api` also works. When they use separate hosts, use
+`https://<your-api-host>/api`. Do not commit real hostnames or secrets into
+frontend source.
 
 Fetch example:
 

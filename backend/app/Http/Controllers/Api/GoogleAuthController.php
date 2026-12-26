@@ -3,10 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\OtpCode;
 use App\Models\Restaurant;
 use App\Models\User;
-use App\Services\OtpService;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,16 +21,11 @@ use Throwable;
  *
  * This is a pure browser-redirect flow (frontend link -> here -> Google ->
  * here -> frontend), not an XHR/JSON endpoint, so every response is a
- * redirect - errors included - rather than a JSON payload. On success this
- * never hands back a Sanctum token directly - like AuthController's
- * register()/login(), Google sign-in only ever completes via an OTP
- * challenge (OtpCode::PURPOSE_GOOGLE_LOGIN), so the browser is sent to
- * customer-frontend's OTP page with a ?challenge=/&purpose= pair instead of
- * a ?token=. That page verifies the code, gets the real Sanctum token from
- * POST /api/auth/otp/verify, and only then applies the existing role-based
- * redirect (customer stays; restaurant/rider/admin hand off to
- * admin-restaurant) - the same single redirect logic every login path uses,
- * rather than a second copy of it living here.
+ * redirect - errors included - rather than a JSON payload. Google confirms
+ * the user's email address, so a successful callback marks
+ * the local account as verified and creates a Sanctum token directly. The
+ * token is handed to customer-frontend, which checks the user's database
+ * role and redirects restaurant accounts to admin-restaurant as needed.
  *
  * Like AuthController::register(), this can only ever create 'customer' or
  * 'restaurant' accounts - admin and rider accounts are never reachable
@@ -85,7 +78,7 @@ class GoogleAuthController extends Controller
      * this failure hard to diagnose from the frontend alone. The specific
      * exception is always logged server-side (never sent to the browser).
      */
-    public function callback(Request $request, OtpService $otpService): RedirectResponse
+    public function callback(Request $request): RedirectResponse
     {
         if (! $this->isGoogleConfigured()) {
             Log::error('Google OAuth callback blocked: GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET is not set in .env.');
@@ -126,6 +119,17 @@ class GoogleAuthController extends Controller
             return $this->toLogin('no_email');
         }
 
+        $googleEmailVerified = filter_var(
+            $googleUser->getRaw()['email_verified'] ?? false,
+            FILTER_VALIDATE_BOOLEAN
+        );
+
+        if (! $googleEmailVerified) {
+            Log::warning('Google sign-in rejected because Google did not verify the email address.');
+
+            return $this->toLogin('email_not_verified');
+        }
+
         $requestedRole = $this->sanitizeRole($this->decodeStateRole($request->query('state')));
 
         // Look up any existing account first (plain reads - no need for a
@@ -154,9 +158,15 @@ class GoogleAuthController extends Controller
                 // google_id if missing and log in as that user. The existing
                 // role is never touched, whatever the frontend asked for.
                 if ($existingUser) {
+                    $updates = [
+                        'email_verified_at' => $existingUser->email_verified_at ?? now(),
+                    ];
+
                     if (! $existingUser->google_id) {
-                        $existingUser->forceFill(['google_id' => $googleUser->getId()])->save();
+                        $updates['google_id'] = $googleUser->getId();
                     }
+
+                    $existingUser->forceFill($updates)->save();
 
                     return $existingUser;
                 }
@@ -205,9 +215,11 @@ class GoogleAuthController extends Controller
             return $this->toLogin('account_error');
         }
 
-        $challenge = $otpService->issueChallenge($user, OtpCode::PURPOSE_GOOGLE_LOGIN);
+        $token = $user->createToken('auth_token')->plainTextToken;
 
-        return redirect()->away($this->toOtpPage($challenge));
+        $customerAppUrl = rtrim(config('marketplace.customer_app_url'), '/');
+
+        return redirect()->away($customerAppUrl . '/?token=' . rawurlencode($token));
     }
 
     private function isGoogleConfigured(): bool
@@ -239,23 +251,4 @@ class GoogleAuthController extends Controller
         return is_array($decoded) ? ($decoded['role'] ?? null) : null;
     }
 
-    /**
-     * customer-frontend is the one canonical place OTP is entered for every
-     * role (see AuthController's login()/register() using the same page) -
-     * admin-restaurant has no login UI of its own and only ever receives a
-     * finished session via the existing ?token= handoff, which only happens
-     * after OTP succeeds there.
-     */
-    private function toOtpPage(array $challenge): string
-    {
-        $customerAppUrl = rtrim(config('marketplace.customer_app_url'), '/');
-
-        $query = http_build_query([
-            'challenge' => $challenge['challenge_token'],
-            'purpose' => $challenge['purpose'],
-            'email' => $challenge['masked_email'],
-        ]);
-
-        return $customerAppUrl . '/verify-otp?' . $query;
-    }
 }

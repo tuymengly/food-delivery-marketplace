@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { GrLanguage } from 'react-icons/gr';
 
 const languages = [
-  { code: 'en', label: 'English', native: 'English' },
-  { code: 'km', label: 'Khmer', native: 'ខ្មែរ' },
+  { code: 'en', label: 'English', shortLabel: 'ENG' },
+  { code: 'km', label: 'Khmer', shortLabel: 'KH' },
 ];
 
 const LanguageSwitcher = () => {
@@ -46,7 +46,7 @@ const LanguageSwitcher = () => {
           aria-hidden="true"
         />
         <span className="relative z-10 text-sm font-medium text-gray-700 group-hover:text-black-500">
-          {currentLang.code.toUpperCase()}
+          {currentLang.shortLabel}
         </span>
       </button>
 
@@ -67,7 +67,7 @@ const LanguageSwitcher = () => {
                   : 'text-gray-700 hover:bg-gray-50'
               }`}
             >
-              <span>{lang.native}</span>
+              <span>{lang.label}</span>
               {normalizedLanguage === lang.code && (
                 <span className="text-black-500 text-xs">●</span>
               )}

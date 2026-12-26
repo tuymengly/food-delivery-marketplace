@@ -1,14 +1,13 @@
 # Development Setup
 
-This project is three independent applications in one repo. They are **not** merged —
-this file only documents a root-level script that starts all three together for
-local development.
+The code stays in three folders, while local development and the root
+production Docker image expose it through one browser origin.
 
 | App                  | Folder               | Tech             | URL                     |
 |----------------------|-----------------------|------------------|-------------------------|
-| Backend API          | `backend/`            | Laravel          | http://127.0.0.1:8000   |
-| Customer Frontend    | `customer-frontend/`  | React + Vite     | http://localhost:5174   |
-| Admin/Restaurant App | `admin-restaurant/`   | React + Vite     | http://localhost:5173   |
+| Browser entry URL    | Customer and admin   | React + Vite     | http://127.0.0.1:5174  |
+| API internal target  | `backend/`            | Laravel          | proxied under `/api`    |
+| Admin internal target| `admin-restaurant/`   | React + Vite     | proxied under `/admin`  |
 
 Ports are pinned (not auto-assigned) in each app's config, so they stay
 consistent across machines: `customer-frontend/vite.config.js` and
@@ -62,11 +61,18 @@ line tagged and colored by name (`BACKEND` / `CUSTOMER` / `ADMIN`).
 `--kill-others`, so if one process crashes, the other two are stopped
 automatically instead of being left running.
 
-## URLs
+## Single URL
 
-- Backend API: **http://127.0.0.1:8000**
-- Customer Frontend: **http://localhost:5174**
-- Admin/Restaurant Frontend: **http://localhost:5173**
+Open **http://127.0.0.1:5174** for the customer site, login, and all roles.
+The dev proxy routes `/api` to Laravel, `/admin` to the admin portal, and the
+restaurant/rider routes to that same portal. Do not open the internal ports in
+the browser.
+
+For one production host, deploy the repository-root `Dockerfile`. It serves
+the customer site at `/`, the admin portal under `/admin`, and Laravel under
+`/api` on the same host. Provide `VITE_CLOUDINARY_CLOUD_NAME` and
+`VITE_CLOUDINARY_UPLOAD_PRESET` as Docker build args if uploads are enabled.
+`backend/Dockerfile` remains an API-only image.
 
 ## VS Code alternative
 
@@ -87,8 +93,9 @@ panel) when done.
   ```
 - **`php` not found**: make sure your PHP install (e.g. XAMPP's
   `php.exe`) is on `PATH` — check with `php -v`.
-- **Backend starts but API calls fail**: your local database probably isn't
-  running or doesn't match `backend/.env`.
+- **The site loads but has no menu data**: the database needs restaurant and
+  food rows. Add local sample content with
+  `cd backend; php artisan db:seed --class=LocalDemoMarketplaceSeeder`.
 - **Only running the backend's own tooling**: `backend/composer.json` still
   has its own `composer run dev` (Laravel serve + queue + logs). That's
   independent of this root script and unaffected by it.

@@ -8,6 +8,7 @@ import brandLogo from '../assets/icon/logo_no_bg.png';
 
 const getGoogleErrorMessages = (t) => ({
   auth_failed: t('authExtra.googleAuthFailed'),
+  email_not_verified: t('authExtra.googleAuthFailed'),
   no_email: t('authExtra.googleNoEmail'),
   not_configured: t('authExtra.googleNotConfiguredSignUp'),
   oauth_exchange_failed: t('authExtra.googleExchangeFailedSignUp'),

@@ -1,5 +1,33 @@
 # syntax=docker/dockerfile:1
 
+# Build both browser applications for the same host. The customer site lives
+# at / and the admin/restaurant portal lives under /admin.
+FROM node:22-alpine AS customer-frontend
+WORKDIR /app
+ARG VITE_CLOUDINARY_CLOUD_NAME
+ARG VITE_CLOUDINARY_UPLOAD_PRESET
+COPY customer-frontend/package*.json ./
+RUN npm ci
+COPY customer-frontend/ ./
+ENV VITE_API_BASE_URL=/api
+ENV VITE_ADMIN_APP_URL=
+ENV VITE_CLOUDINARY_CLOUD_NAME=${VITE_CLOUDINARY_CLOUD_NAME}
+ENV VITE_CLOUDINARY_UPLOAD_PRESET=${VITE_CLOUDINARY_UPLOAD_PRESET}
+RUN npm run build
+
+FROM node:22-alpine AS admin-frontend
+WORKDIR /app
+ARG VITE_CLOUDINARY_CLOUD_NAME
+ARG VITE_CLOUDINARY_UPLOAD_PRESET
+COPY admin-restaurant/package*.json ./
+RUN npm ci
+COPY admin-restaurant/ ./
+ENV VITE_API_BASE_URL=/api
+ENV VITE_CUSTOMER_APP_URL=
+ENV VITE_CLOUDINARY_CLOUD_NAME=${VITE_CLOUDINARY_CLOUD_NAME}
+ENV VITE_CLOUDINARY_UPLOAD_PRESET=${VITE_CLOUDINARY_UPLOAD_PRESET}
+RUN npm run build
+
 # Build PHP extensions once and use the same PHP platform for Composer
 # dependency resolution and the final runtime image.
 FROM php:8.3-fpm AS php-base
@@ -72,6 +100,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build ${APP_DIR} ${APP_DIR}
+COPY --from=customer-frontend /app/dist/index.html ${APP_DIR}/public/customer.html
+COPY --from=customer-frontend /app/dist/assets/ ${APP_DIR}/public/assets/
+COPY --from=customer-frontend /app/dist/fonts/ ${APP_DIR}/public/fonts/
+COPY --from=admin-frontend /app/dist/ ${APP_DIR}/public/admin/
 COPY backend/docker/php.ini /usr/local/etc/php/conf.d/99-app.ini
 COPY backend/docker/nginx.conf.template /etc/nginx/conf.d/default.conf.template
 RUN rm -f /etc/nginx/sites-enabled/default

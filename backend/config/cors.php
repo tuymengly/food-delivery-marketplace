@@ -5,10 +5,9 @@
 | Cross-Origin Resource Sharing (CORS) Configuration
 |--------------------------------------------------------------------------
 |
-| customer-frontend and admin-restaurant are separate origins from this API
-| (two different Vite/Node servers locally, two different Render static
-| sites later), so their origins must be allowed here for the browser to
-| accept the API responses.
+| Local development proxies the API through the customer Vite server, and the
+| production root Dockerfile serves both frontends and this API on one origin.
+| CORS remains configurable for deployments that run the apps separately.
 |
 | Origins are environment-driven on purpose - never hardcode a deployment
 | URL. On Render set one of these as an environment variable:

@@ -13,8 +13,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * Single place that owns OTP generation, delivery, and verification for
  * every purpose (OtpCode::PURPOSES) and every caller (AuthController's
- * email/password register+login, password reset, and GoogleAuthController's
- * Google sign-in).
+ * registration and password reset flows).
  * Neither controller talks to the otp_codes table directly, so there is
  * exactly one implementation of "how an OTP challenge works".
  */

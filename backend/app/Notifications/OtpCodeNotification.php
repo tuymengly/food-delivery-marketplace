@@ -53,6 +53,10 @@ class OtpCodeNotification extends Notification
             ->view('emails.otp-code', [
                 'code' => $this->code,
                 'ttlMinutes' => OtpCode::TTL_MINUTES,
+            ])
+            ->text('emails.otp-code-text', [
+                'code' => $this->code,
+                'ttlMinutes' => OtpCode::TTL_MINUTES,
             ]);
     }
 }

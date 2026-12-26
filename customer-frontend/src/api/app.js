@@ -1,12 +1,12 @@
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
   import.meta.env.VITE_API_URL ||
-  'http://127.0.0.1:8000/api';
+  '/api';
 
 // Where the admin / restaurant-owner / rider portal lives. Env-driven so the
 // same code works for http://localhost:5173 in development and the Render URL
 // in production (see .env / .env.example) - never hardcoded in the logic.
-const ADMIN_APP_URL = (import.meta.env.VITE_ADMIN_APP_URL || 'http://localhost:5173').replace(/\/+$/, '');
+const ADMIN_APP_URL = (import.meta.env.VITE_ADMIN_APP_URL || '').replace(/\/+$/, '');
 
 /* ---------------------------------------------------------------------------
  * Authentication session
@@ -432,8 +432,8 @@ export const bootstrapSessionFromUrlToken = async () => {
 };
 
 // "Continue with Google" - a plain browser redirect (not a fetch call), so
-// this just builds the URL; GoogleAuthController on the backend does the
-// rest and hands the browser back here via the ?challenge= OTP handoff above.
+// this builds the URL; GoogleAuthController verifies the Google email and
+// hands the browser back here with a one-time token for session bootstrap.
 const GOOGLE_ROLES = ['customer', 'restaurant'];
 
 export const getGoogleAuthUrl = (role = 'customer') => {

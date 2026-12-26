@@ -11,9 +11,9 @@ class OtpCode extends Model
     public const PURPOSE_GOOGLE_LOGIN = 'google_login';
     public const PURPOSE_PASSWORD_RESET = 'password_reset';
 
-    // Email/password login is single-factor (see AuthController::login())
-    // and no longer has an OTP purpose of its own - only registration,
-    // Google sign-in, and password reset go through an OTP challenge.
+    // Google login OTP remains accepted here for any challenge already
+    // issued before Google sign-in began trusting Google's verified email.
+    // New Google sign-ins do not create OTP challenges.
     public const PURPOSES = [
         self::PURPOSE_REGISTRATION,
         self::PURPOSE_GOOGLE_LOGIN,

@@ -22,7 +22,7 @@ import { getStoredUser } from '../../../services/session';
 const resolveImageUrl = (image) => {
   if (!image) return null;
   if (/^https?:\/\//i.test(image)) return image;
-  return `http://127.0.0.1:8000/storage/${image}`;
+  return `${import.meta.env.VITE_API_BASE_URL || '/api'}/../storage/${image}`;
 };
 
 const getInitials = (name = '') =>
