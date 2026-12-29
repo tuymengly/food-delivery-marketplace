@@ -119,7 +119,7 @@ const AddressPickerModal = ({ onClose, onSelect }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 px-0 sm:px-4">
-      <div className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl p-6 max-h-[85vh] overflow-y-auto">
+      <div className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl p-3 min-[400px]:p-4 sm:p-6 max-h-[85dvh] overflow-y-auto overscroll-contain">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-bold" style={{ color: 'var(--brand-navy)' }}>{t('location.chooseAddress')}</h3>
           <button type="button" onClick={onClose} className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
@@ -138,18 +138,18 @@ const AddressPickerModal = ({ onClose, onSelect }) => {
           {isLoading ? t('location.detecting') : t('location.useCurrent')}
         </button>
 
-        <form onSubmit={handleSearch} className="mt-3 flex gap-2">
+        <form onSubmit={handleSearch} className="mt-3 flex flex-col min-[360px]:flex-row gap-2">
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t('location.searchPlaceholder')}
-            className="app-input flex-1 h-11 px-4 text-sm"
+            className="app-input w-full min-w-0 flex-1 h-11 px-3 sm:px-4 text-sm"
           />
           <button
             type="submit"
             disabled={isLoading || !query.trim()}
-            className="app-button-primary px-4 text-sm font-semibold disabled:opacity-50"
+            className="app-button-primary w-full min-[360px]:w-auto px-4 py-2 text-sm font-semibold disabled:opacity-50"
           >
             {t('location.search')}
           </button>

@@ -11,22 +11,22 @@ const Benner = () => {
   const { t } = useTranslation();
   
   return (
-    <div className='w-full md:h-[550px] lg:h-[90vh] bg-[#eef3f8] px-6 md:8 lg:px-14 relative overflow-hidden'>
-      <div className='w-full flex flex-wrap h-full '>
+    <div className='w-full bg-[#eef3f8] px-3 sm:px-6 md:px-8 lg:px-14 relative overflow-hidden'>
+      <div className='w-full flex flex-col md:flex-row md:min-h-[550px] lg:min-h-[min(90vh,820px)]'>
         {/* detail */}
-<div className="w-full md:w-1/2 h-full flex items-center pt-10 md:pt-0 md:pe-10 lg:pe-30">
-  <div>
+<div className="w-full md:w-1/2 flex items-center pt-8 pb-6 md:py-0 md:pe-8 lg:pe-12">
+  <div className="w-full min-w-0">
     <TypeAnimation/>
     <p
-      className="text-slate-800 text-xl py-5"
+      className="text-slate-800 text-base sm:text-lg md:text-xl py-4 sm:py-5"
     >
       {t('home.bannerSubtitle')}
     </p>
 
     {/* buttons */}
-    <div className="w-full flex gap-10 md:gap-7 lg:gap-10 pt-3">
+    <div className="w-full flex flex-wrap gap-3 sm:gap-5 md:gap-7 lg:gap-10 pt-3">
       <button
-        className="px-5 lg:px-8 py-3 bg-[#0B1F3A] text-white shadow-sm font-bold text-base md:text-xl rounded-md
+        className="px-4 sm:px-5 lg:px-8 py-3 bg-[#0B1F3A] text-white shadow-sm font-bold text-sm sm:text-base md:text-xl rounded-md
         hover:bg-[#163A63] transition-colors duration-200 cursor-pointer
         relative overflow-hidden group"
       >
@@ -34,7 +34,7 @@ const Benner = () => {
       </button>
 
       <button
-        className="px-5 lg:px-8 py-3 bg-white text-[#0B1F3A] shadow-sm text-base md:text-xl rounded-md border border-[#0B1F3A]
+        className="px-4 sm:px-5 lg:px-8 py-3 bg-white text-[#0B1F3A] shadow-sm text-sm sm:text-base md:text-xl rounded-md border border-[#0B1F3A]
         hover:bg-[#eef3f8] transition-colors duration-200 cursor-pointer
         font-semibold"
       >
@@ -43,7 +43,7 @@ const Benner = () => {
     </div>
 
     {/* rating / delivery info */}
-    <div className="grid grid-cols-3 mt-15 gap-6 pt-10 max-w-md mx-auto md:mx-0">
+    <div className="grid grid-cols-1 min-[480px]:grid-cols-3 mt-8 sm:mt-12 gap-3 sm:gap-6 pt-4 sm:pt-8 max-w-md w-full mx-auto md:mx-0">
       {/* Rating */}
       <div className="flex flex-col items-center md:items-start bg-white p-4 rounded-md border border-slate-200 shadow-sm">
         <div className="flex items-center space-x-1 text-[#2563EB] mb-2">
@@ -97,17 +97,17 @@ const Benner = () => {
 </div>
 
         {/* image */}
-<div className="relative w-full md:w-1/2 h-full pe-0 py-10">
+<div className="relative w-full md:w-1/2 min-h-[260px] sm:min-h-[340px] md:min-h-0 md:h-[550px] lg:h-[min(90vh,820px)] pe-0 py-5 md:py-10">
   {/* main image */}
   <img
-    className="w-full h-full object-cover rounded-md shadow-md border border-white"
+    className="w-full h-[260px] sm:h-[340px] md:h-full object-cover rounded-md shadow-md border border-white"
     src={Amok}
     alt="Benner_Food"
     style={{boxShadow: '0 25px 50px -12px rgba(251, 146, 60, 0.4)'}}
   />
 
   {/* top-left badge with glassmorphism */}
-  <div className="absolute top-5 left-5 bg-[#0B1F3A]/90 text-white px-5 py-3 rounded-md shadow-md flex flex-col items-start border border-white/20">
+  <div className="absolute top-3 left-3 sm:top-5 sm:left-5 max-[360px]:hidden bg-[#0B1F3A]/90 text-white px-3 sm:px-5 py-2 sm:py-3 rounded-md shadow-md flex flex-col items-start border border-white/20">
     <div className="flex text-yellow-300 mb-1 drop-shadow-lg">
       <span className="text-lg"><i className="fa-solid fa-star"></i></span>
       <span className="text-lg"><i className="fa-solid fa-star"></i></span>
@@ -119,13 +119,13 @@ const Benner = () => {
   </div>
 
   {/* bottom-right badge with glassmorphism */}
-  <div className="absolute bottom-5 right-5 bg-white shadow-md rounded-md flex items-center gap-3 px-5 py-4 border border-slate-200">
-    <div className="bg-[#163A63] p-3 rounded-md text-white text-2xl">
+  <div className="absolute bottom-3 right-3 sm:bottom-5 sm:right-5 max-w-[calc(100%-1.5rem)] max-[360px]:hidden bg-white shadow-md rounded-md flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-3 sm:py-4 border border-slate-200">
+    <div className="bg-[#163A63] p-2 sm:p-3 rounded-md text-white text-xl sm:text-2xl">
       <i className="fa-solid fa-user-tie"></i>
     </div>
     <div className="flex flex-col leading-tight">
-      <span className="font-bold text-2xl text-[#0B1F3A]">2000+</span>
-      <span className="text-sm text-gray-600 font-medium">{t('home.happyCustomers')}</span>
+      <span className="font-bold text-lg sm:text-2xl text-[#0B1F3A]">2000+</span>
+      <span className="text-xs sm:text-sm text-gray-600 font-medium">{t('home.happyCustomers')}</span>
     </div>
   </div>
 </div>

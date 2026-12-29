@@ -11,15 +11,15 @@ const Reservation = () => {
   }, []);
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-orange-50 to-orange-100 py-16 px-6">
+    <div className="w-full min-h-screen bg-gradient-to-br from-orange-50 to-orange-100 py-10 sm:py-16 px-3 sm:px-6">
       
       {/* Card */}
       <div 
-        className="max-w-4xl mx-auto bg-white rounded-xl shadow-xl p-10"
+        className="w-full max-w-4xl mx-auto bg-white rounded-xl shadow-xl p-4 sm:p-8 lg:p-10"
         data-aos="zoom-in"
       >
         <h1 
-          className="text-4xl font-bold text-center text-black-600 mb-6"
+          className="break-words text-2xl sm:text-4xl font-bold text-center text-black-600 mb-6"
           data-aos="fade-down"
         >
           {t('reservation.title')}
@@ -32,7 +32,7 @@ const Reservation = () => {
           {t('reservation.subtitle')}
         </p>
 
-        <form className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <form className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
 
           <div className="flex flex-col" data-aos="fade-right">
             <label className="text-gray-700 mb-2">{t('reservation.fullName')}</label>

@@ -27,7 +27,7 @@ const Toast = ({ message, onClose, duration = 3000, type = 'success' }) => {
   const Icon = variant.Icon;
 
   return (
-    <div className="fixed top-24 right-6 z-[100] animate-[slideIn_0.3s_ease-out]">
+    <div className="fixed top-20 left-2 right-2 sm:left-auto sm:right-4 z-[100] w-[calc(100vw-1rem)] sm:w-96 max-w-[calc(100vw-1rem)] animate-[slideIn_0.3s_ease-out]">
       <style>{`
         @keyframes slideIn {
           from {
@@ -40,16 +40,17 @@ const Toast = ({ message, onClose, duration = 3000, type = 'success' }) => {
           }
         }
       `}</style>
-      <div className={`bg-white shadow-2xl p-4 flex items-center gap-3 min-w-[300px] border ${variant.border}`}>
+      <div className={`w-full min-w-0 bg-white shadow-2xl p-3 sm:p-4 flex items-center gap-2 sm:gap-3 border ${variant.border}`}>
         <div className={`w-10 h-10 ${variant.iconBg} flex items-center justify-center flex-shrink-0`}>
           <Icon className="text-white text-xl" />
         </div>
-        <div className="flex-1">
-          <p className="text-[#1A2233] font-semibold text-sm">{message}</p>
+        <div className="min-w-0 flex-1">
+          <p className="break-words text-[#1A2233] font-semibold text-sm">{message}</p>
         </div>
         <button
           onClick={onClose}
-          className="text-slate-400 hover:text-[#1A2233] transition-colors duration-200 cursor-pointer"
+          aria-label="Dismiss notification"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center text-slate-400 hover:text-[#1A2233] transition-colors duration-200 cursor-pointer"
         >
           <FaTimes />
         </button>

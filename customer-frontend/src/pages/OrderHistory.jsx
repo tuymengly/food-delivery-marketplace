@@ -210,10 +210,10 @@ const OrderHistory = () => {
 
   if (orders.length === 0) {
     return (
-      <div className="w-full min-h-screen bg-slate-100 pt-24 pb-16 px-6 md:px-14 font-sans rounded-none">
+      <div className="w-full min-h-screen bg-slate-100 pt-8 sm:pt-12 pb-10 sm:pb-16 px-3 sm:px-6 md:px-14 font-sans rounded-none">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12 border-b border-slate-300 pb-8">
-            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 uppercase tracking-tight mb-2">
+            <h1 className="break-words text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 uppercase tracking-tight mb-2">
               {t('orderPages.title')}
             </h1>
             <p className="text-slate-500 text-sm uppercase tracking-widest font-bold">{t('orderPages.pastOrders')}</p>
@@ -241,12 +241,12 @@ const OrderHistory = () => {
   }
 
   return (
-    <div className="w-full min-h-screen bg-slate-100 pt-24 pb-16 px-6 md:px-14 font-sans rounded-none">
+    <div className="w-full min-h-screen bg-slate-100 pt-8 sm:pt-12 pb-10 sm:pb-16 px-3 sm:px-6 md:px-14 font-sans rounded-none">
       <div className="max-w-7xl mx-auto">
         
         {/* Header */}
         <div className="mb-8 border-b border-slate-300 pb-6">
-          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 uppercase tracking-tight mb-2">
+          <h1 className="break-words text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 uppercase tracking-tight mb-2">
             {t('orderPages.title')}
           </h1>
           <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">
@@ -335,16 +335,16 @@ const OrderHistory = () => {
               >
                 {/* Order Header */}
                 <div
-                  className="p-6 cursor-pointer hover:bg-slate-50 transition-colors"
+                  className="p-3 sm:p-6 cursor-pointer hover:bg-slate-50 transition-colors"
                   onClick={() => toggleOrderExpand(order)}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2 sm:gap-4">
                       <div className="w-12 h-12 bg-slate-50 border border-slate-200 rounded-none flex items-center justify-center shrink-0">
                         <FaShoppingBag className="text-slate-400 text-xl" />
                       </div>
                       <div>
-                        <h3 className="text-lg font-bold text-slate-900 uppercase tracking-wide">{t('orderPages.order')} #{order.id}</h3>
+                        <h3 className="break-words text-base sm:text-lg font-bold text-slate-900 uppercase tracking-wide">{t('orderPages.order')} #{order.id}</h3>
                         <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2 mt-1">
                           <FaCalendar className="text-slate-400" />
                           {formatDate(order.date)}
@@ -365,13 +365,13 @@ const OrderHistory = () => {
                   </div>
 
                   {/* Order Summary */}
-                  <div className="flex items-center justify-between bg-slate-50 p-4 border border-slate-200 rounded-none">
-                    <div className="flex items-center gap-6">
+                  <div className="flex flex-col min-[400px]:flex-row min-[400px]:items-center justify-between gap-3 bg-slate-50 p-2 min-[400px]:p-4 border border-slate-200 rounded-none">
+                    <div className="flex items-center gap-3 sm:gap-6">
                       <div>
                         <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">{t('orderPages.totalItems')}</p>
                         <p className="text-base font-bold text-slate-900">{order.items.length}</p>
                       </div>
-                      <div className="h-10 w-px bg-slate-300"></div>
+                      <div className="hidden min-[400px]:block h-10 w-px bg-slate-300"></div>
                       <div>
                         <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">{t('orderPages.totalAmount')}</p>
                         <p className="text-base font-bold text-blue-900">${order.total.toFixed(2)}</p>
@@ -380,7 +380,7 @@ const OrderHistory = () => {
 
                     {/* Nudge: a finished order whose dishes are not all rated yet */}
                     {showRatings && pendingRatingCount(order) > 0 && (
-                      <span className="flex items-center gap-2 bg-amber-50 border border-amber-300 px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-amber-900">
+                      <span className="flex max-w-full flex-wrap items-center gap-2 bg-amber-50 border border-amber-300 px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-amber-900">
                         <FaStar className="text-amber-500" />
                         {/* The exact number is only trustworthy once the ratings
                             have been fetched, which happens on first expand. */}
@@ -416,7 +416,7 @@ const OrderHistory = () => {
                     {/* Food Rating lead-in - the controls themselves sit inside
                         the matching dish below, so this only introduces them. */}
                     {showRatings && (
-                      <div className="p-6 border-b border-slate-200 bg-white">
+                      <div className="p-3 sm:p-6 border-b border-slate-200 bg-white">
                         <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wide mb-1 flex items-center gap-2 border-b border-slate-200 pb-2">
                           <FaStar className="text-amber-400" />
                           {t('orderPages.rateYourFood')}
@@ -428,24 +428,24 @@ const OrderHistory = () => {
                     )}
 
                     {/* Order Items */}
-                    <div className="p-6 border-b border-slate-200">
+                    <div className="p-3 sm:p-6 border-b border-slate-200">
                       <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wide mb-4">{t('orderPages.orderItems')}</h4>
                       <div className="space-y-3">
                         {order.items.map((item, index) => (
                           <div
                             key={`${item.id}-${item.type}-${index}`}
-                            className="p-4 bg-white rounded-none border border-slate-200 shadow-sm"
+                            className="p-3 sm:p-4 bg-white rounded-none border border-slate-200 shadow-sm"
                           >
-                            <div className="flex gap-4">
+                            <div className="flex gap-3 sm:gap-4">
                               <img
                                 src={item.image}
                                 alt={item.name}
-                                className="w-16 h-16 object-cover rounded-none border border-slate-100 shrink-0"
+                                className="w-12 h-12 min-[400px]:w-16 min-[400px]:h-16 object-cover rounded-none border border-slate-100 shrink-0"
                               />
                               <div className="flex-1">
                                 <h5 className="font-bold text-slate-900 text-sm uppercase tracking-wide">{item.name}</h5>
                                 <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-0.5 mb-2">{item.category}</p>
-                                <div className="flex items-center justify-between border-t border-slate-100 pt-2">
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2">
                                   <span className="text-xs font-bold text-slate-600">
                                     ${item.price.toFixed(2)} × {item.quantity}
                                   </span>
@@ -471,7 +471,7 @@ const OrderHistory = () => {
                     </div>
 
                     {/* Delivery & Payment Info */}
-                    <div className="p-6 grid md:grid-cols-2 gap-8 border-b border-slate-200 bg-white">
+                    <div className="p-3 sm:p-6 grid md:grid-cols-2 gap-5 sm:gap-8 border-b border-slate-200 bg-white">
                       {/* Delivery Info */}
                       <div>
                         <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wide mb-4 flex items-center gap-2 border-b border-slate-200 pb-2">
@@ -536,7 +536,7 @@ const OrderHistory = () => {
                     </div>
 
                     {/* Price Breakdown */}
-                    <div className="p-6 bg-white">
+                    <div className="p-3 sm:p-6 bg-white">
                       <div className="max-w-md ml-auto space-y-3">
                         <div className="flex justify-between text-xs font-bold text-slate-600 uppercase tracking-wider">
                           <span>{t('orderPages.subtotal')}</span>
@@ -559,7 +559,7 @@ const OrderHistory = () => {
                     </div>
 
                     {/* Reorder Button */}
-                    <div className="p-6 bg-slate-100 border-t border-slate-200">
+                    <div className="p-3 sm:p-6 bg-slate-100 border-t border-slate-200">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();

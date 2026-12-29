@@ -87,11 +87,11 @@ const Favorites = () => {
 
   if (favorites.length === 0) {
     return (
-      <div className="w-full min-h-screen bg-slate-100 pt-24 pb-16 px-6 md:px-14 font-sans rounded-none">
+      <div className="w-full min-h-screen bg-slate-100 pt-8 sm:pt-12 pb-10 sm:pb-16 px-3 sm:px-6 md:px-14 font-sans rounded-none">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <div className="text-center mb-12 border-b border-slate-300 pb-8">
-            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 uppercase tracking-tight mb-2">
+            <h1 className="break-words text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 uppercase tracking-tight mb-2">
               {t('favorites.title')}
             </h1>
             <p className="text-slate-500 text-sm uppercase tracking-widest font-bold">{t('favorites.subtitle')}</p>
@@ -126,13 +126,13 @@ const Favorites = () => {
           onClose={() => setShowToast(false)} 
         />
       )}
-    <div className="w-full min-h-screen bg-slate-100 pt-24 pb-16 px-6 md:px-14 font-sans rounded-none">
+    <div className="w-full min-h-screen bg-slate-100 pt-8 sm:pt-12 pb-10 sm:pb-16 px-3 sm:px-6 md:px-14 font-sans rounded-none">
       <div className="max-w-7xl mx-auto">
         
         {/* Header */}
         <div className="flex flex-col md:flex-row justify-between items-center mb-8 border-b border-slate-300 pb-6">
           <div>
-            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 uppercase tracking-tight mb-2">
+            <h1 className="break-words text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 uppercase tracking-tight mb-2">
               {t('favorites.title')}
             </h1>
             <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">

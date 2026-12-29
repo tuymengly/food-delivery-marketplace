@@ -160,7 +160,7 @@ const ShopDetail = () => {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#F5F7FA] px-4 py-10 text-slate-800 sm:px-6 lg:px-10">
+      <main className="min-h-screen bg-[#F5F7FA] px-3 py-6 text-slate-800 sm:px-6 sm:py-10 lg:px-10">
         <div className="mx-auto max-w-7xl">
           <div className="h-48 animate-pulse rounded-xl border border-slate-200 bg-white sm:h-64" />
           <div className="mt-8 h-6 w-40 animate-pulse rounded bg-slate-200" />
@@ -203,7 +203,7 @@ const ShopDetail = () => {
   }
 
   return (
-    <main className="min-h-screen bg-[#F5F7FA] px-4 py-10 text-slate-800 sm:px-6 lg:px-10">
+    <main className="min-h-screen bg-[#F5F7FA] px-3 py-6 text-slate-800 sm:px-6 sm:py-10 lg:px-10">
       {toast && (
         <Toast
           message={toast.message}
@@ -235,8 +235,8 @@ const ShopDetail = () => {
               </div>
             )}
           </div>
-          <div className="p-6">
-            <h1 className="text-2xl font-bold text-[#0B1F3A] sm:text-3xl">
+          <div className="p-3 sm:p-6 min-w-0">
+            <h1 className="break-words text-2xl font-bold text-[#0B1F3A] sm:text-3xl">
               {restaurant.name}
             </h1>
             <p className="mt-1 text-sm text-slate-500">
@@ -271,7 +271,7 @@ const ShopDetail = () => {
         </div>
 
         {sortedFoods.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-12 text-center">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-12 text-center">
             <p className="text-slate-500">{t("shopDetail.emptyMenu")}</p>
             <p className="mt-2 text-sm text-slate-400">
               {t("shopDetail.emptyMenuHint")}

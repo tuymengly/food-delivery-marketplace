@@ -41,7 +41,7 @@ const OrderSuccess = () => {
 
   if (!orderData) {
     return (
-      <div className="w-full min-h-screen bg-slate-100 pt-24 pb-16 px-6 md:px-14 flex items-center justify-center font-sans rounded-none">
+      <div className="w-full min-h-screen bg-slate-100 pt-8 sm:pt-12 pb-10 sm:pb-16 px-3 sm:px-6 md:px-14 flex items-center justify-center font-sans rounded-none">
         <div className="text-center">
           <div className="animate-spin h-12 w-12 border-4 border-slate-300 border-t-blue-900 mx-auto mb-4 rounded-none"></div>
           <p className="text-xs font-bold text-slate-600 uppercase tracking-widest">{t('orderPages.loadingDetails')}</p>
@@ -70,16 +70,16 @@ const OrderSuccess = () => {
   const pickupLocation = orderData.pickupLocation || {};
 
   return (
-    <div className="w-full min-h-screen bg-slate-100 pt-24 pb-16 px-6 md:px-14 font-sans rounded-none">
+    <div className="w-full min-h-screen bg-slate-100 pt-8 sm:pt-12 pb-10 sm:pb-16 px-3 sm:px-6 md:px-14 font-sans rounded-none">
       <div className="max-w-4xl mx-auto">
         
         {/* Success Header */}
-        <div className="bg-white border border-slate-300 rounded-none shadow-sm p-8 md:p-12 mb-6">
+        <div className="bg-white border border-slate-300 rounded-none shadow-sm p-4 sm:p-8 md:p-12 mb-6">
           <div className="text-center mb-8 border-b border-slate-200 pb-8">
             <div className="w-16 h-16 bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto mb-6 rounded-none">
               <FaCheckCircle className="text-3xl text-emerald-700" />
             </div>
-            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 uppercase tracking-tight mb-3">
+            <h1 className="break-words text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 uppercase tracking-tight mb-3">
               {t('orderPages.confirmed')}
             </h1>
             <p className="text-sm font-medium text-slate-600 mb-8">
@@ -93,7 +93,7 @@ const OrderSuccess = () => {
           </div>
 
           {/* Order Status */}
-          <div className="bg-slate-50 border border-slate-300 rounded-none p-6 text-center">
+          <div className="bg-slate-50 border border-slate-300 rounded-none p-3 sm:p-6 text-center">
             <div className="flex items-center justify-center gap-3 mb-2">
               <MdDeliveryDining className="text-2xl text-blue-900" />
               <p className="text-sm font-bold text-slate-900 uppercase tracking-wide">
@@ -107,7 +107,7 @@ const OrderSuccess = () => {
         </div>
 
         {/* Order Details */}
-        <div className="bg-white border border-slate-300 rounded-none shadow-sm p-8 md:p-10 mb-6">
+        <div className="bg-white border border-slate-300 rounded-none shadow-sm p-4 sm:p-8 md:p-10 mb-6">
           <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide border-b border-slate-300 pb-4 mb-6 flex items-center gap-3">
             <FaList className="text-slate-400" />
             {t('orderPages.details')}
@@ -166,7 +166,7 @@ const OrderSuccess = () => {
         </div>
 
         {/* Delivery Information */}
-        <div className="bg-white border border-slate-300 rounded-none shadow-sm p-8 md:p-10 mb-6">
+        <div className="bg-white border border-slate-300 rounded-none shadow-sm p-4 sm:p-8 md:p-10 mb-6">
           <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide border-b border-slate-300 pb-4 mb-6 flex items-center gap-3">
             <FaUser className="text-slate-400" />
             {t('orderPages.customerInformation')}
@@ -222,13 +222,13 @@ const OrderSuccess = () => {
         </div>
 
         {/* Payment Method */}
-        <div className="bg-white border border-slate-300 rounded-none shadow-sm p-8 md:p-10 mb-8">
+        <div className="bg-white border border-slate-300 rounded-none shadow-sm p-4 sm:p-8 md:p-10 mb-8">
           <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide border-b border-slate-300 pb-4 mb-6 flex items-center gap-3">
             <FaCreditCard className="text-slate-400" />
             {t('orderPages.paymentDetails')}
           </h2>
 
-          <div className="bg-slate-50 border border-slate-200 p-6 rounded-none flex items-center gap-4">
+          <div className="bg-slate-50 border border-slate-200 p-3 sm:p-6 rounded-none flex items-center gap-3 sm:gap-4">
             {(() => {
               const paymentMethodLabels = getPaymentMethodLabels(t);
               const method = paymentMethodLabels[customerInfo.paymentMethod] || paymentMethodLabels.cash;
@@ -281,7 +281,7 @@ const OrderSuccess = () => {
         </div>
 
         {/* Formal Footer Note */}
-        <div className="mt-8 bg-slate-50 border border-slate-300 rounded-none p-6 text-center">
+        <div className="mt-8 bg-slate-50 border border-slate-300 rounded-none p-3 sm:p-6 text-center">
           <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
             {t('orderPages.receiptEnd')}
           </p>

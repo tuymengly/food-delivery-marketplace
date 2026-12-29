@@ -12,7 +12,7 @@ const getUser = () => {
   }
 };
 
-const LocationSelector = () => {
+const LocationSelector = ({ variant = 'default' }) => {
   const { t } = useTranslation();
   const [selectedLocation, setSelectedLocation] = useState(getStoredLocation);
   const [open, setOpen] = useState(false);
@@ -107,18 +107,23 @@ const LocationSelector = () => {
   }, address.id);
 
   return (
-    <div className="relative min-w-0" ref={containerRef}>
-      <button type="button" onClick={() => setOpen((value) => !value)} className="flex items-center gap-2 min-w-0 group">
-        <FaMapMarkerAlt className="text-[#01194f] text-lg flex-none" />
+    <div className={`relative min-w-0 ${variant === 'drawer' ? 'w-full' : ''}`} ref={containerRef}>
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        className={`flex items-center gap-2 min-w-0 group ${variant === 'drawer' ? 'w-full rounded-xl bg-[#F3F4F6] px-3 py-3 text-left text-slate-800 transition-colors hover:bg-gray-200' : ''}`}
+      >
+        <FaMapMarkerAlt className={`${variant === 'drawer' ? 'text-[#0B1F3A]' : 'text-[#01194f]'} text-lg flex-none`} />
         <div className="text-left leading-tight min-w-0">
-          <p className="hidden lg:block text-[11px] text-gray-500 font-medium">{t('location.deliverTo')}</p>
-          <div className="flex items-center gap-1 min-w-0"><p className="text-[12px]  text-gray-800 truncate max-w-[110px] sm:max-w-[160px] lg:max-w-[200px]">{selectedLocation?.address || t('location.useCurrent')}</p><FaChevronDown className={`text-[10px] text-gray-500 transition-transform ${open ? 'rotate-180' : ''}`} /></div>
+          <p className="hidden xl:block text-[11px] text-gray-500 font-medium">{t('location.deliverTo')}</p>
+          <div className="flex items-center gap-1 min-w-0"><p className="text-[12px] text-gray-800 truncate max-w-[110px] sm:max-w-[160px] xl:max-w-[200px]">{selectedLocation?.address || t('location.useCurrent')}</p><FaChevronDown className={`text-[10px] text-gray-500 transition-transform ${open ? 'rotate-180' : ''}`} /></div>
         </div>
       </button>
-      {open && <div className="absolute top-full left-0 mt-3 w-[320px] max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-2xl border border-gray-100 p-4 z-50">
-        <button type="button" onClick={handleCurrentLocation} disabled={isLoading} className="w-full flex items-center gap-2 text-sm font-medium text-[#2563EB] hover:text-[#163A63] disabled:opacity-50 text-left"><FaLocationArrow className="text-xs" />{isLoading ? t('location.detecting') : t('location.useCurrent')}</button>
-        <form onSubmit={handleSearch} className="mt-3 space-y-2"><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('location.searchPlaceholder')} className="w-full h-11 px-4 text-sm border border-slate-200 rounded-md outline-none focus:border-[#2563EB]" /><button type="submit" disabled={isLoading || !query.trim()} className="w-full py-2.5 bg-[#0B1F3A] text-white rounded-md font-semibold text-sm disabled:opacity-50">{t('location.searchLocation')}</button></form>
-        {savedAddresses.length > 0 && <div className="mt-3 border-t pt-3"><p className="text-xs font-semibold text-slate-500 mb-2">{t('location.savedAddresses')}</p>{savedAddresses.map((address) => <button key={address.id} type="button" onClick={() => chooseSavedAddress(address)} className="block w-full text-left text-sm text-slate-700 hover:text-[#2563EB] py-1 truncate">{address.label}: {address.address}</button>)}</div>}
+      {open && <div className={`absolute top-full left-0 mt-2 ${variant === 'drawer' ? 'w-full max-w-full' : 'w-[320px] max-w-[calc(100vw-2rem)]'} bg-white rounded-xl shadow-xl border border-gray-200 p-3 z-[60]`}>
+        <button type="button" onClick={handleCurrentLocation} disabled={isLoading} className="w-full flex items-center gap-2 rounded-lg bg-[#F3F4F6] px-3 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:bg-gray-200 disabled:opacity-50 text-left"><FaLocationArrow className={`text-xs ${variant === 'drawer' ? 'text-[#0B1F3A]' : 'text-[#2563EB]'}`} />{isLoading ? t('location.detecting') : t('location.useCurrent')}</button>
+        <form onSubmit={handleSearch} className="mt-3 space-y-2"><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('location.searchPlaceholder')} className={`w-full h-11 px-4 text-sm border border-slate-200 rounded-md outline-none ${variant === 'drawer' ? 'focus:border-[#0B1F3A]' : 'focus:border-[#2563EB]'}`} /><button type="submit" disabled={isLoading || !query.trim()} className="w-full py-2.5 bg-[#0B1F3A] text-white rounded-md font-semibold text-sm disabled:opacity-50">{t('location.searchLocation')}</button></form>
+        {savedAddresses.length > 0 && <div className="mt-3 border-t pt-3"><p className="text-xs font-semibold text-slate-500 mb-2">{t('location.savedAddresses')}</p>{savedAddresses.map((address) => <button key={address.id} type="button" onClick={() => chooseSavedAddress(address)} className={`block w-full text-left text-sm text-slate-700 py-1 truncate ${variant === 'drawer' ? 'hover:text-[#0B1F3A]' : 'hover:text-[#2563EB]'}`}>{address.label}: {address.address}</button>)}</div>}
         {status && <p className="mt-3 text-xs text-amber-700 bg-amber-50 rounded-md p-2">{status}</p>}
       </div>}
     </div>

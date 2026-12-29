@@ -190,14 +190,14 @@ const Shops = () => {
   const clearFilters = () => updateFilters({ sort: "relevance" });
 
   return (
-    <main className="min-h-screen bg-[#F5F7FA] px-4 py-10 text-slate-800 sm:px-6 lg:px-10">
+    <main className="min-h-screen bg-[#F5F7FA] px-3 py-6 text-slate-800 sm:px-6 sm:py-10 lg:px-10">
       <div className="mx-auto max-w-7xl">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wider text-[#2563EB]">
               {t("shopsPage.eyebrow")}
             </p>
-            <h1 className="mt-2 text-3xl font-bold text-[#0B1F3A] sm:text-4xl">
+            <h1 className="mt-2 break-words text-2xl font-bold text-[#0B1F3A] sm:text-3xl lg:text-4xl">
               {t("shopsPage.title")}
             </h1>
             <p className="mt-2 text-slate-500">{t("shopsPage.subtitle")}</p>
@@ -251,7 +251,7 @@ const Shops = () => {
                 ))}
               </div>
             ) : error ? (
-              <div className="rounded-xl border border-rose-100 bg-rose-50 p-8 text-center text-rose-700">
+              <div className="rounded-xl border border-rose-100 bg-rose-50 p-5 sm:p-8 text-center text-rose-700">
                 {error}
               </div>
             ) : shops.length === 0 ? (

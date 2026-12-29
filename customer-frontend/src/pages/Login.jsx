@@ -71,21 +71,21 @@ const Login = () => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#F5F7FA] flex items-center justify-center py-12 px-4">
-      <div className="max-w-md w-full">
+    <div className="w-full min-h-screen bg-[#F5F7FA] flex items-center justify-center py-6 sm:py-12 px-3 sm:px-4">
+      <div className="max-w-md w-full min-w-0">
         {/* Logo & Title */}
-        <div className="text-center mb-8">
-          <div className="w-32 h-32 rounded-md flex items-center justify-center mx-auto mb-4">
+        <div className="text-center mb-6 sm:mb-8">
+          <div className="w-24 h-24 min-[400px]:w-28 min-[400px]:h-28 sm:w-32 sm:h-32 rounded-md flex items-center justify-center mx-auto mb-3 sm:mb-4">
             <img src={brandLogo} alt="24-Hour Food logo" className="w-full h-full object-contain" />
           </div>
-          <h1 className="text-3xl font-bold text-[#0B1F3A] mb-2">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#0B1F3A] mb-2 break-words">
             {t('authExtra.welcomeBack')}
           </h1>
           <p className="text-gray-600 text-sm">{t('authExtra.signInContinue')}</p>
         </div>
 
         {/* Login Form */}
-        <div className="bg-white rounded-2xl shadow-md p-8 border border-[#E5E7EB]">
+        <div className="bg-white rounded-2xl shadow-md p-4 min-[400px]:p-6 sm:p-8 border border-[#E5E7EB]">
           <form onSubmit={handleSubmit} className="space-y-5">
             {successMessage && (
               <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-lg text-sm">
@@ -102,13 +102,13 @@ const Login = () => {
             <div>
               <label className="block text-gray-700 font-semibold mb-2 text-sm">{t('authExtra.emailAddress')}</label>
               <div className="relative">
-                <FaEnvelope className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                <FaEnvelope className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type="email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  className="app-input w-full pl-12 pr-4 py-3 rounded-lg border border-[#D1D5DB] outline-none transition-all focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/10"
+                  className="app-input w-full min-w-0 pl-10 sm:pl-12 pr-3 sm:pr-4 py-3 rounded-lg border border-[#D1D5DB] outline-none transition-all focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/10"
                   placeholder="your@email.com"
                   required
                 />
@@ -119,20 +119,20 @@ const Login = () => {
             <div>
               <label className="block text-gray-700 font-semibold mb-2 text-sm">{t('authExtra.password')}</label>
               <div className="relative">
-                <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                <FaLock className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="app-input w-full pl-12 pr-12 py-3 rounded-lg border border-[#D1D5DB] outline-none transition-all focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/10"
+                  className="app-input w-full min-w-0 pl-10 sm:pl-12 pr-10 sm:pr-12 py-3 rounded-lg border border-[#D1D5DB] outline-none transition-all focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/10"
                   placeholder={t('authExtra.enterPassword')}
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                 >
                   {showPassword ? <FaEyeSlash /> : <FaEye />}
                 </button>

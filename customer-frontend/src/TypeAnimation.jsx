@@ -7,7 +7,7 @@ const TypeAnimation = () => {
   const isKhmer = i18n.language === "km" || i18n.language === "kh";
 
   return (
-<h1 className={`text-5xl lg:text-7xl pb-5 font-bold bg-white bg-clip-text text-transparent ${isKhmer ? '' : 'uppercase'}`}>
+<h1 className={`min-w-0 break-words text-3xl min-[400px]:text-4xl sm:text-5xl lg:text-7xl leading-tight pb-3 sm:pb-5 font-bold bg-white bg-clip-text text-transparent ${isKhmer ? '' : 'uppercase'}`}>
       <Typewriter
         key={i18n.language}
         options={{ loop: true, delay: 75 }}

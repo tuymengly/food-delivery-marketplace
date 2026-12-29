@@ -341,7 +341,7 @@ const Cart = () => {
 
   if (loading) {
     return (
-      <div className="w-full min-h-screen pt-24 pb-16 flex items-center justify-center" style={{ background: 'var(--canvas)' }}>
+      <div className="w-full min-h-screen pt-8 sm:pt-12 pb-10 sm:pb-16 flex items-center justify-center" style={{ background: 'var(--canvas)' }}>
         <div className="animate-spin rounded-full h-12 w-12 border-4 border-slate-200" style={{ borderTopColor: 'var(--brand-navy)' }} />
       </div>
     );
@@ -349,7 +349,7 @@ const Cart = () => {
 
   if (cartItems.length === 0) {
     return (
-      <div className="w-full min-h-screen pt-20 pb-16 px-4 sm:px-6 md:px-14" style={{ background: 'var(--canvas)' }}>
+      <div className="w-full min-h-screen pt-8 sm:pt-12 pb-10 sm:pb-16 px-3 sm:px-6 md:px-14" style={{ background: 'var(--canvas)' }}>
         <div className="max-w-3xl mx-auto text-center py-16">
           <div className="w-28 h-28 rounded-full flex items-center justify-center mx-auto mb-6" style={{ background: '#eef2f7' }}>
             <FaShoppingCart className="text-5xl" style={{ color: 'var(--muted)' }} />
@@ -365,7 +365,7 @@ const Cart = () => {
   }
 
   return (
-    <div className="w-full min-h-screen pt-20 pb-28 lg:pb-16 px-4 sm:px-6 md:px-14" style={{ background: 'var(--canvas)' }}>
+    <div className="w-full min-h-screen pt-8 sm:pt-12 pb-[calc(7rem_+_env(safe-area-inset-bottom))] lg:pb-16 px-3 sm:px-6 md:px-14" style={{ background: 'var(--canvas)' }}>
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
       {addressModalOpen && (
         <AddressPickerModal
@@ -443,25 +443,25 @@ const Cart = () => {
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
-                      <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 max-[360px]:gap-1">
                         <button
                           onClick={() => updateQuantity(item.id, item.type, (item.quantity || 1) - 1)}
                           disabled={item.quantity <= 1}
-                          className="w-8 h-8 rounded-full flex items-center justify-center border border-slate-200 hover:border-[var(--brand-accent)] disabled:opacity-40 transition"
+                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border border-slate-200 hover:border-[var(--brand-accent)] disabled:opacity-40 transition"
                         >
                           <FaMinus className="text-xs" style={{ color: 'var(--brand-navy)' }} />
                         </button>
-                        <span className="w-8 text-center font-bold" style={{ color: 'var(--ink)' }}>{item.quantity}</span>
+                        <span className="w-6 sm:w-8 text-center font-bold" style={{ color: 'var(--ink)' }}>{item.quantity}</span>
                         <button
                           onClick={() => updateQuantity(item.id, item.type, (item.quantity || 0) + 1)}
-                          className="w-8 h-8 rounded-full flex items-center justify-center border border-slate-200 hover:border-[var(--brand-accent)] transition"
+                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border border-slate-200 hover:border-[var(--brand-accent)] transition"
                         >
                           <FaPlus className="text-xs" style={{ color: 'var(--brand-navy)' }} />
                         </button>
                       </div>
 
-                      <div className="flex items-center gap-4">
-                        <p className="text-base sm:text-lg font-bold whitespace-nowrap" style={{ color: 'var(--ink)' }}>
+                      <div className="flex items-center gap-2 sm:gap-4">
+                        <p className="text-sm sm:text-lg font-bold whitespace-nowrap" style={{ color: 'var(--ink)' }}>
                           ${(item.price * item.quantity).toFixed(2)}
                         </p>
                         <button
@@ -479,7 +479,7 @@ const Cart = () => {
             ))}
 
             {/* Special instructions */}
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-3 sm:p-5">
               <h3 className="text-sm font-bold mb-3" style={{ color: 'var(--ink)' }}>{t('cartFlow.specialInstructions')}</h3>
               {editingNotes ? (
                 <div className="space-y-3">
@@ -516,9 +516,9 @@ const Cart = () => {
           {/* Right: order type, address, voucher, payment, summary, checkout */}
           <div className="lg:col-span-1 space-y-4 lg:sticky lg:top-24 lg:self-start">
             {/* Order type */}
-            <div className="bg-white cursor-pointer rounded-2xl shadow-sm border border-slate-100 p-5">
+            <div className="bg-white cursor-pointer rounded-2xl shadow-sm border border-slate-100 p-3 sm:p-5">
               <h3 className="text-sm font-bold mb-3" style={{ color: 'var(--ink)' }}>{t('cartFlow.orderType')}</h3>
-              <div className="grid grid-cols-2 gap-2 mb-4">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 mb-4">
                 {['delivery', 'pickup'].map((type) => (
                   <button
                     key={type}
@@ -686,7 +686,7 @@ const Cart = () => {
       </div>
 
       {/* Mobile sticky checkout bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-4 py-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-3 sm:px-4 pt-3 pb-[calc(0.75rem_+_env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
         <div className="flex items-center justify-between gap-4 max-w-6xl mx-auto">
           <div>
             <p className="text-[11px] font-semibold" style={{ color: 'var(--muted)' }}>{t('cartFlow.total')}</p>

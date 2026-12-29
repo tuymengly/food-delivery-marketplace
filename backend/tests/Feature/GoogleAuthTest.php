@@ -8,17 +8,15 @@ use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Psr7\Request as PsrRequest;
 use GuzzleHttp\Psr7\Response as PsrResponse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
-use Illuminate\Support\Facades\Notification;
 use Mockery;
-use Tests\Concerns\InteractsWithOtp;
 use Tests\TestCase;
 
 class GoogleAuthTest extends TestCase
 {
     use RefreshDatabase;
-    use InteractsWithOtp;
 
     protected function setUp(): void
     {
@@ -42,6 +40,7 @@ class GoogleAuthTest extends TestCase
         $socialiteUser->shouldReceive('getName')->andReturn($name);
         $socialiteUser->shouldReceive('getNickname')->andReturn(null);
         $socialiteUser->shouldReceive('getAvatar')->andReturn('https://example.com/avatar.png');
+        $socialiteUser->shouldReceive('getRaw')->andReturn(['email_verified' => true]);
 
         Socialite::shouldReceive('driver->stateless->user')->andReturn($socialiteUser);
     }
@@ -49,6 +48,16 @@ class GoogleAuthTest extends TestCase
     private function stateFor(string $role): string
     {
         return base64_encode(json_encode(['role' => $role, 'nonce' => 'test']));
+    }
+
+    private function tokenFromLocation(?string $location): string
+    {
+        $this->assertNotNull($location);
+        parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
+
+        $this->assertNotEmpty($query['token'] ?? null, 'Expected the Google callback to hand off an auth token.');
+
+        return $query['token'];
     }
 
     public function test_redirect_endpoint_sends_browser_to_google(): void
@@ -61,15 +70,20 @@ class GoogleAuthTest extends TestCase
 
     public function test_new_customer_can_register_via_google(): void
     {
-        Notification::fake();
         $this->mockGoogleUser('google-1', 'newcustomer@example.com', 'New Customer');
 
         $response = $this->get('/api/auth/google/callback?state=' . $this->stateFor('customer'));
 
         $response->assertRedirect();
         $location = $response->headers->get('Location');
-        $this->assertStringContainsString('/verify-otp?', $location);
-        $this->assertStringContainsString('purpose=google_login', $location);
+        $token = $this->tokenFromLocation($location);
+        $this->assertStringNotContainsString('/verify-otp', $location);
+
+        $this->withToken($token)
+            ->getJson('/api/user')
+            ->assertOk()
+            ->assertJsonPath('data.user.email', 'newcustomer@example.com')
+            ->assertJsonPath('data.user.role', 'customer');
 
         $user = User::where('email', 'newcustomer@example.com')->firstOrFail();
         $this->assertSame('customer', $user->role);
@@ -79,13 +93,17 @@ class GoogleAuthTest extends TestCase
 
     public function test_new_restaurant_owner_can_register_via_google_and_stays_pending(): void
     {
-        Notification::fake();
         $this->mockGoogleUser('google-2', 'newowner@example.com', 'New Owner');
 
         $response = $this->get('/api/auth/google/callback?state=' . $this->stateFor('restaurant'));
 
         $response->assertRedirect();
-        $this->assertStringContainsString('/verify-otp?', $response->headers->get('Location'));
+        $token = $this->tokenFromLocation($response->headers->get('Location'));
+        $this->withToken($token)
+            ->getJson('/api/user')
+            ->assertOk()
+            ->assertJsonPath('data.user.email', 'newowner@example.com')
+            ->assertJsonPath('data.user.role', 'restaurant');
 
         $user = User::where('email', 'newowner@example.com')->firstOrFail();
         $this->assertSame('restaurant', $user->role);
@@ -96,65 +114,52 @@ class GoogleAuthTest extends TestCase
         ]);
     }
 
-    public function test_google_customer_otp_verification_issues_a_customer_token(): void
+    public function test_google_customer_sign_in_issues_a_token_without_a_second_otp(): void
     {
-        Notification::fake();
         $this->mockGoogleUser('google-14', 'verifycustomer@example.com', 'Verify Customer');
 
         $response = $this->get('/api/auth/google/callback?state=' . $this->stateFor('customer'));
-        parse_str((string) parse_url($response->headers->get('Location'), PHP_URL_QUERY), $query);
+        $response->assertRedirect();
+        $token = $this->tokenFromLocation($response->headers->get('Location'));
 
         $user = User::where('email', 'verifycustomer@example.com')->firstOrFail();
-        $verify = $this->postJson('/api/auth/otp/verify', [
-            'challenge_token' => $query['challenge'],
-            'purpose' => $query['purpose'],
-            'code' => $this->capturedOtpCodeFor($user),
-        ]);
-
-        $verify
+        $this->assertNotNull($user->email_verified_at);
+        $this->withToken($token)
+            ->getJson('/api/user')
             ->assertOk()
-            ->assertJsonPath('data.user.role', 'customer')
-            ->assertJsonStructure(['data' => ['token', 'token_type']]);
+            ->assertJsonPath('data.user.role', 'customer');
     }
 
-    public function test_google_restaurant_otp_verification_preserves_restaurant_role(): void
+    public function test_google_restaurant_sign_in_issues_a_token_and_preserves_restaurant_role(): void
     {
-        Notification::fake();
         $this->mockGoogleUser('google-15', 'verifyowner@example.com', 'Verify Owner');
 
         $response = $this->get('/api/auth/google/callback?state=' . $this->stateFor('restaurant'));
-        parse_str((string) parse_url($response->headers->get('Location'), PHP_URL_QUERY), $query);
+        $response->assertRedirect();
+        $token = $this->tokenFromLocation($response->headers->get('Location'));
 
         $user = User::where('email', 'verifyowner@example.com')->firstOrFail();
-        $verify = $this->postJson('/api/auth/otp/verify', [
-            'challenge_token' => $query['challenge'],
-            'purpose' => 'google_login',
-            'code' => $this->capturedOtpCodeFor($user),
-        ]);
-
-        $verify
+        $this->assertNotNull($user->email_verified_at);
+        $this->withToken($token)
+            ->getJson('/api/user')
             ->assertOk()
-            ->assertJsonPath('data.user.role', 'restaurant')
-            ->assertJsonStructure(['data' => ['token', 'token_type']]);
+            ->assertJsonPath('data.user.role', 'restaurant');
         $this->assertDatabaseHas('restaurants', ['user_id' => $user->id, 'status' => 'pending']);
     }
 
-    public function test_google_otp_cannot_be_verified_as_a_different_purpose(): void
+    public function test_google_sign_in_does_not_send_a_second_otp(): void
     {
         Notification::fake();
         $this->mockGoogleUser('google-16', 'wrongpurpose@example.com');
 
         $response = $this->get('/api/auth/google/callback?state=' . $this->stateFor('customer'));
-        parse_str((string) parse_url($response->headers->get('Location'), PHP_URL_QUERY), $query);
+        $response->assertRedirect();
+        $token = $this->tokenFromLocation($response->headers->get('Location'));
         $user = User::where('email', 'wrongpurpose@example.com')->firstOrFail();
 
-        $this->postJson('/api/auth/otp/verify', [
-            'challenge_token' => $query['challenge'],
-            'purpose' => 'registration',
-            'code' => $this->capturedOtpCodeFor($user),
-        ])
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors(['challenge_token']);
+        Notification::assertNothingSent();
+        $this->assertNotNull($user->email_verified_at);
+        $this->withToken($token)->getJson('/api/user')->assertOk();
     }
 
     public function test_existing_google_user_logs_in_without_creating_a_duplicate(): void
@@ -355,12 +360,12 @@ class GoogleAuthTest extends TestCase
         $response = $this->get('/api/auth/google/callback?state=' . $this->stateFor('customer'));
 
         $location = $response->headers->get('Location');
-        $this->assertStringStartsWith('http://customer.test/verify-otp?', $location);
-        $this->assertStringContainsString('purpose=google_login', $location);
+        $this->assertStringStartsWith('http://customer.test/?token=', $location);
+        $this->tokenFromLocation($location);
         $this->assertStringNotContainsString('admin.test', $location);
     }
 
-    public function test_restaurant_callback_redirects_to_the_customer_otp_app_url_before_role_redirect(): void
+    public function test_restaurant_callback_redirects_to_customer_app_for_role_routing(): void
     {
         config([
             'marketplace.customer_app_url' => 'http://customer.test',
@@ -372,8 +377,8 @@ class GoogleAuthTest extends TestCase
         $response = $this->get('/api/auth/google/callback?state=' . $this->stateFor('restaurant'));
 
         $location = $response->headers->get('Location');
-        $this->assertStringStartsWith('http://customer.test/verify-otp?', $location);
-        $this->assertStringContainsString('purpose=google_login', $location);
+        $this->assertStringStartsWith('http://customer.test/?token=', $location);
+        $this->tokenFromLocation($location);
         $this->assertStringNotContainsString('admin.test', $location);
     }
 

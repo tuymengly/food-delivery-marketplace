@@ -123,13 +123,13 @@ const VerifyOtp = () => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#F5F7FA] flex items-center justify-center py-12 px-4">
-      <div className="max-w-md w-full">
+    <div className="w-full min-h-screen bg-[#F5F7FA] flex items-center justify-center py-6 sm:py-12 px-3 sm:px-4">
+      <div className="max-w-md w-full min-w-0">
         <div className="text-center mb-8">
-          <div className="w-40 h-40 rounded-md flex items-center justify-center mx-auto mb-4">
+          <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-md flex items-center justify-center mx-auto mb-3 sm:mb-4">
             <img src={brandLogo} alt="24-Hour Food logo" className="w-full h-full object-contain" />
           </div>
-          <h1 className="text-4xl font-bold text-[#0B1F3A] mb-2">
+          <h1 className="text-2xl sm:text-4xl font-bold text-[#0B1F3A] mb-2 break-words">
             {challenge?.purpose === 'password_reset' ? t('authExtra.verifyCodeTitle') : t('authExtra.verifyEmailTitle')}
           </h1>
           <p className="text-gray-600">
@@ -137,7 +137,7 @@ const VerifyOtp = () => {
           </p>
         </div>
 
-        <div className="bg-white rounded-md shadow-sm p-8 border border-[#D1D5DB]">
+        <div className="bg-white rounded-md shadow-sm p-4 min-[400px]:p-6 sm:p-8 border border-[#D1D5DB]">
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm mb-5">
               {error}
@@ -158,7 +158,7 @@ const VerifyOtp = () => {
                 maxLength={6}
                 value={code}
                 onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
-                className="app-input w-full px-4 py-3 text-center text-2xl tracking-[0.4em] outline-none"
+                className="app-input w-full min-w-0 px-2 min-[400px]:px-4 py-3 text-center text-lg min-[400px]:text-xl sm:text-2xl tracking-[0.2em] sm:tracking-[0.4em] outline-none"
                 placeholder="000000"
                 required
               />

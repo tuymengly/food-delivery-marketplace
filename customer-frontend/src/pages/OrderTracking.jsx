@@ -111,11 +111,11 @@ const OrderTracking = () => {
   }, [order]);
 
   return (
-    <div className="w-full min-h-screen bg-[#F4F5F7] pt-24 pb-16 px-4 md:px-14 flex justify-center">
-      <div className="w-full max-w-lg bg-white shadow-2xl p-6 border border-[#D6DBE3]">
+    <div className="w-full min-h-screen bg-[#F4F5F7] pt-8 sm:pt-12 pb-10 sm:pb-16 px-3 sm:px-6 md:px-14 flex justify-center">
+      <div className="w-full max-w-lg min-w-0 bg-white shadow-2xl p-3 sm:p-6 border border-[#D6DBE3]">
         
         {/* Top Header Card */}
-        <div className={`text-white p-6 flex items-center justify-between mb-8 ${isCancelled ? 'bg-[#A6321E]' : 'bg-[#0B1F3B]'}`}>
+        <div className={`text-white p-4 sm:p-6 flex items-center justify-between gap-3 mb-6 sm:mb-8 ${isCancelled ? 'bg-[#A6321E]' : 'bg-[#0B1F3B]'}`}>
           <div>
             <p className="text-sm font-medium text-white/80">
               {isCancelled
@@ -124,7 +124,7 @@ const OrderTracking = () => {
                   ? t('orderTracking.estimatedReadyTime')
                   : t('orderTracking.estimatedArrival')}
             </p>
-            <h2 className="text-3xl font-bold my-1">
+            <h2 className="break-words text-xl sm:text-3xl font-bold my-1">
               {isCancelled
                 ? t('orderTracking.notDelivered')
                 : currentStep === steps.length
@@ -135,8 +135,8 @@ const OrderTracking = () => {
               <p className="text-xs font-semibold uppercase tracking-wide text-white/70">{deliveryStageLabel}</p>
             )}
           </div>
-          <div className="w-14 h-14 bg-white/15 flex items-center justify-center">
-            {isPickup ? <FaStore className="text-3xl text-white" /> : <FaTruck className="text-3xl text-white" />}
+          <div className="w-11 h-11 sm:w-14 sm:h-14 shrink-0 bg-white/15 flex items-center justify-center">
+            {isPickup ? <FaStore className="text-2xl sm:text-3xl text-white" /> : <FaTruck className="text-2xl sm:text-3xl text-white" />}
           </div>
         </div>
 

@@ -380,7 +380,7 @@ const KhqrPayment = () => {
 
   return (
     <div
-      className="w-full min-h-screen pt-20 pb-16 px-4 sm:px-6"
+      className="w-full min-h-screen pt-8 sm:pt-12 pb-10 sm:pb-16 px-3 sm:px-6"
       style={{
         background: 'var(--canvas)',
       }}
@@ -467,7 +467,7 @@ const KhqrPayment = () => {
             <div className="flex justify-center">
 
               <div
-                className="w-[290px] bg-white rounded-xl overflow-hidden shadow-md border"
+                className="w-full max-w-[290px] bg-white rounded-xl overflow-hidden shadow-md border"
                 style={{
                   borderColor: '#e5e7eb',
                 }}
@@ -618,7 +618,7 @@ const KhqrPayment = () => {
                             payment.qr_image
                           }
                           alt={t('khqrPayment.imageAlt')}
-                          className="w-[190px] h-[190px] object-contain"
+                          className="w-full h-auto max-w-[190px] aspect-square object-contain"
                         />
 
                       ) : payment?.qr_string ? (
@@ -632,6 +632,7 @@ const KhqrPayment = () => {
                             payment.qr_string
                           }
                           size={190}
+                          className="w-full h-auto max-w-[190px] aspect-square"
                           level="H"
                           includeMargin={
                             false
@@ -641,7 +642,7 @@ const KhqrPayment = () => {
                       ) : (
 
                         <div
-                          className="w-[190px] h-[190px] flex items-center justify-center text-xs text-center"
+                          className="w-full max-w-[190px] aspect-square flex items-center justify-center text-xs text-center"
                           style={{
                             color:
                               '#9ca3af',

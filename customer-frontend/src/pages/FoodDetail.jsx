@@ -263,8 +263,8 @@ const FoodDetail = () => {
           </div>
 
           {/* Info Section */}
-          <div className="bg-white border border-[#D6DBE3] p-6 sm:p-8 md:p-10">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#1A2233] mb-4">
+          <div className="bg-white border border-[#D6DBE3] p-3 min-[400px]:p-5 sm:p-8 md:p-10 min-w-0">
+            <h1 className="break-words text-2xl min-[400px]:text-3xl sm:text-4xl md:text-5xl font-bold text-[#1A2233] mb-4">
               {food.name}
             </h1>
 
@@ -287,7 +287,7 @@ const FoodDetail = () => {
             {/* Price */}
             <div className="mb-8">
               <div className="flex flex-wrap items-baseline gap-3">
-                <span className="text-4xl sm:text-5xl font-bold text-[#0B1F3B]">
+                <span className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#0B1F3B]">
                   ${totalPrice}
                 </span>
               </div>
@@ -342,16 +342,16 @@ const FoodDetail = () => {
             </div>
 
             {/* Features */}
-            <div className="grid grid-cols-3 gap-4 mb-6">
-              <div className="bg-[#EEF2F8] p-4 text-center">
+            <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-2 sm:gap-4 mb-6">
+              <div className="bg-[#EEF2F8] p-2 sm:p-4 text-center">
                 <MdDeliveryDining className="text-3xl text-[#0B1F3B] mx-auto mb-2" />
                 <p className="text-sm font-semibold text-slate-700">Free Delivery</p>
               </div>
-              <div className="bg-[#EEF2F8] p-4 text-center">
+              <div className="bg-[#EEF2F8] p-2 sm:p-4 text-center">
                 <BiTime className="text-3xl text-[#0B1F3B] mx-auto mb-2" />
                 <p className="text-sm font-semibold text-slate-700">30 Min</p>
               </div>
-              <div className="bg-[#EEF2F8] p-4 text-center">
+              <div className="bg-[#EEF2F8] p-2 sm:p-4 text-center">
                 <FaStar className="text-3xl text-[#0B1F3B] mx-auto mb-2" />
                 <p className="text-sm font-semibold text-slate-700">Top Rated</p>
               </div>

@@ -27,19 +27,19 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#F5F7FA] flex items-center justify-center py-12 px-4">
-      <div className="max-w-md w-full">
+    <div className="w-full min-h-screen bg-[#F5F7FA] flex items-center justify-center py-6 sm:py-12 px-3 sm:px-4">
+      <div className="max-w-md w-full min-w-0">
         <div className="text-center mb-8">
-          <div className="w-40 h-40 rounded-md flex items-center justify-center mx-auto mb-4">
+          <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-md flex items-center justify-center mx-auto mb-3 sm:mb-4">
             <img src={brandLogo} alt="24-Hour Food logo" className="w-full h-full object-contain" />
           </div>
-          <h1 className="text-4xl font-bold text-[#0B1F3A] mb-2">{t('authExtra.forgotTitle')}</h1>
+          <h1 className="text-2xl sm:text-4xl font-bold text-[#0B1F3A] mb-2 break-words">{t('authExtra.forgotTitle')}</h1>
           <p className="text-gray-600">
             {t('authExtra.forgotIntro')}
           </p>
         </div>
 
-        <div className="bg-white rounded-md shadow-sm p-8 border border-[#D1D5DB]">
+        <div className="bg-white rounded-md shadow-sm p-4 min-[400px]:p-6 sm:p-8 border border-[#D1D5DB]">
           <form onSubmit={handleSubmit} className="space-y-6">
             {error && (
               <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
@@ -50,13 +50,13 @@ const ForgotPassword = () => {
             <div>
               <label className="block text-gray-700 font-semibold mb-2">{t('authExtra.emailAddress')}</label>
               <div className="relative">
-                <FaEnvelope className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                <FaEnvelope className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type="email"
                   name="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  className="app-input w-full pl-12 pr-4 py-3 outline-none transition-all"
+                  className="app-input w-full min-w-0 pl-10 sm:pl-12 pr-3 sm:pr-4 py-3 outline-none transition-all"
                   placeholder="your@email.com"
                   required
                 />

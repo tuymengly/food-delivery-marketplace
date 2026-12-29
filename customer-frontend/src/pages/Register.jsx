@@ -94,23 +94,23 @@ const Register = () => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#F5F7FA] flex items-center justify-center py-12 px-4">
-      <div className="max-w-md w-full">
+    <div className="w-full min-h-screen bg-[#F5F7FA] flex items-center justify-center py-6 sm:py-12 px-3 sm:px-4">
+      <div className="max-w-md w-full min-w-0">
         {/* Logo & Title */}
         <div className="text-center mb-6">
-          <div className="w-50 h-35  rounded-md flex items-center justify-center mx-auto  ">
+          <div className="w-28 h-20 sm:w-44 sm:h-32 rounded-md flex items-center justify-center mx-auto">
             <img src={brandLogo} alt="24-Hour Food logo" className="w-full h-full object-contain" />
           </div>
           <h1 className="text-xl font-bold text-[#0B1F3A] mb-2">
             {t('authExtra.welcome')}
           </h1>
-          <h1 className="text-4xl font-bold text-[#0B1F3A] mb-2">
+          <h1 className="text-2xl sm:text-4xl font-bold text-[#0B1F3A] mb-2 break-words">
             {t('authExtra.createAccountTitle')}
           </h1>
         </div>
 
         {/* Register Form */}
-        <div className="bg-white rounded-md shadow-sm p-8 border border-[#D1D5DB]">
+        <div className="bg-white rounded-md shadow-sm p-4 min-[400px]:p-6 sm:p-8 border border-[#D1D5DB]">
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
               <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
@@ -121,7 +121,7 @@ const Register = () => {
             {/* Account type */}
             <div>
               <label className="block text-gray-700 font-semibold mb-1 text-sm">{t('authExtra.accountType')}</label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setFormData({ ...formData, role: 'customer' })}
@@ -151,13 +151,13 @@ const Register = () => {
             <div>
               <label className="block text-gray-700 font-semibold mb-1 text-sm">{t('authExtra.fullName')}</label>
               <div className="relative">
-                <FaUser className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                <FaUser className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  className="app-input w-full pl-12 pr-4 py-3 outline-none transition-all text-sm"
+                  className="app-input w-full min-w-0 pl-10 sm:pl-12 pr-3 sm:pr-4 py-3 outline-none transition-all text-sm"
                   placeholder={t('authExtra.yourName')}
                   required
                 />
@@ -168,13 +168,13 @@ const Register = () => {
             <div>
               <label className="block text-gray-700 font-semibold mb-1 text-sm">{t('authExtra.emailAddress')}</label>
               <div className="relative">
-                <FaEnvelope className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                <FaEnvelope className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type="email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  className="app-input w-full pl-12 pr-4 py-3 outline-none transition-all text-sm"
+                  className="app-input w-full min-w-0 pl-10 sm:pl-12 pr-3 sm:pr-4 py-3 outline-none transition-all text-sm"
                   placeholder="your@email.com"
                   required
                 />
@@ -187,13 +187,13 @@ const Register = () => {
                 <div>
                   <label className="block text-gray-700 font-semibold mb-1 text-sm">{t('authExtra.restaurantName')}</label>
                   <div className="relative">
-                    <FaStore className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <FaStore className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                     <input
                       type="text"
                       name="restaurant_name"
                       value={formData.restaurant_name}
                       onChange={handleChange}
-                      className="app-input w-full pl-12 pr-4 py-3 outline-none transition-all text-sm"
+                      className="app-input w-full min-w-0 pl-10 sm:pl-12 pr-3 sm:pr-4 py-3 outline-none transition-all text-sm"
                       placeholder={t('authExtra.yourRestaurantName')}
                       required
                     />
@@ -230,20 +230,20 @@ const Register = () => {
             <div>
               <label className="block text-gray-700 font-semibold mb-1 text-sm">{t('authExtra.password')}</label>
               <div className="relative">
-                <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                <FaLock className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="app-input w-full pl-12 pr-12 py-3 outline-none transition-all text-sm"
+                  className="app-input w-full min-w-0 pl-10 sm:pl-12 pr-10 sm:pr-12 py-3 outline-none transition-all text-sm"
                   placeholder={t('authExtra.passwordMin')}
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                 >
                   {showPassword ? <FaEyeSlash /> : <FaEye />}
                 </button>
@@ -254,13 +254,13 @@ const Register = () => {
             <div>
               <label className="block text-gray-700 font-semibold mb-1 text-sm">{t('authExtra.confirmPassword')}</label>
               <div className="relative">
-                <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                <FaLock className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   name="password_confirmation"
                   value={formData.password_confirmation}
                   onChange={handleChange}
-                  className="app-input w-full pl-12 pr-4 py-3 outline-none transition-all text-sm"
+                  className="app-input w-full min-w-0 pl-10 sm:pl-12 pr-3 sm:pr-4 py-3 outline-none transition-all text-sm"
                   placeholder={t('authExtra.confirmPasswordPlaceholder')}
                   required
                 />

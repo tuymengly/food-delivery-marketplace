@@ -39,6 +39,13 @@
 		"Leelawadee UI", sans-serif;
 }
 
+html,
+body,
+#root {
+	width: 100%;
+	min-width: 0;
+}
+
 @layer base {
 	html {
 		background: var(--canvas);
@@ -46,6 +53,7 @@
 
 	body {
 		margin: 0;
+		overflow-x: clip;
 		background: var(--canvas);
 		color: var(--ink);
 		font-family: var(--font-khmer);
