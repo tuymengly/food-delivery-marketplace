@@ -3,7 +3,9 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
-  base: '/admin/',
+  // The combined Docker deployment serves this app under /admin. A standalone
+  // Vercel project serves it at the domain root instead.
+  base: process.env.VERCEL === '1' ? '/' : '/admin/',
   plugins: [
     react(),
     tailwindcss(),

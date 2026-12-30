@@ -6,6 +6,7 @@ import DriverRoutes from './routes/DriverRoutes';
 import ProtectedRoute from './components/ui/ProtectedRoute';
 import {
   bootstrapSessionFromUrlToken,
+  CUSTOMER_APP_URL,
   hydrateSession,
   redirectToLogin,
   redirectToRoleHome,
@@ -24,6 +25,7 @@ import {
 export default function App() {
   const [sessionUser, setSessionUser] = useState(null);
   const [isReady, setIsReady] = useState(false);
+  const [needsCustomerLogin, setNeedsCustomerLogin] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -41,6 +43,15 @@ export default function App() {
         // No token, or Laravel no longer recognises it: clear everything and
         // send the user to the customer portal's login page. Never fall back
         // to a previously cached role.
+        // A standalone Vercel app has no customer login route at this origin.
+        // If its customer URL is missing, show setup guidance instead of
+        // repeatedly loading this same SPA at /login.
+        if (import.meta.env.BASE_URL === '/' && !CUSTOMER_APP_URL) {
+          setNeedsCustomerLogin(true);
+          setIsReady(true);
+          return;
+        }
+
         redirectToLogin();
         return;
       }
@@ -54,7 +65,31 @@ export default function App() {
     };
   }, []);
 
-  if (!isReady) return null;
+  if (!isReady) {
+    return (
+      <main className="min-h-screen grid place-items-center bg-slate-50 px-6 text-slate-600">
+        <p role="status">Checking your sign-in…</p>
+      </main>
+    );
+  }
+
+  if (needsCustomerLogin) {
+    return (
+      <main className="min-h-screen grid place-items-center bg-slate-50 px-6 text-slate-700">
+        <section className="max-w-lg rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+          <h1 className="text-xl font-semibold text-slate-900">Sign in to continue</h1>
+          <p className="mt-3 leading-6">
+            This portal receives your sign-in from the customer site. Configure
+            <code className="mx-1 rounded bg-slate-100 px-1.5 py-0.5">VITE_CUSTOMER_APP_URL</code>
+            in Vercel, then sign in on that site and open your dashboard again.
+          </p>
+          <p className="mt-3 text-sm leading-6 text-slate-500">
+            The portal also needs <code>VITE_API_BASE_URL</code> set to your Laravel API URL.
+          </p>
+        </section>
+      </main>
+    );
+  }
 
   const home = roleHomePath(sessionUser);
 

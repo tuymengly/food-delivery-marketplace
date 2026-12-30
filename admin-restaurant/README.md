@@ -1,16 +1,41 @@
-# React + Vite
+# Admin, Restaurant, and Rider Portal
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This React + Vite app contains the admin, restaurant-owner, and rider dashboards.
+It receives signed-in sessions from the customer site; it does not have a
+separate login page.
 
-Currently, two official plugins are available:
+## Deploying this folder to Vercel
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Create a Vercel project with `admin-restaurant` as its Root Directory. Use the
+Vite framework preset, `npm run build` as the Build Command, and `dist` as the
+Output Directory. The Vercel build uses `/` for static assets and rewrites
+dashboard URLs such as `/admin/dashboard` back to the SPA entry page.
 
-## React Compiler
+Set these Vercel environment variables for Production, Preview, and Development
+as needed:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Variable | Value |
+| --- | --- |
+| `VITE_API_BASE_URL` | Public Laravel API URL ending in `/api` |
+| `VITE_CUSTOMER_APP_URL` | Public customer-site URL, without a trailing slash |
 
-## Expanding the ESLint configuration
+The customer-site project must set `VITE_ADMIN_APP_URL` to this Vercel
+deployment's public URL so successful admin, restaurant, and rider sign-ins are
+handed off to the right dashboard. Redeploy each project after changing its
+environment variables. The Laravel deployment must also allow both frontend
+origins in CORS (set its `ADMIN_APP_URL` and `CUSTOMER_APP_URL`, or
+`CORS_ALLOWED_ORIGINS`) so the browser can verify the handed-off token.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+For the combined Docker deployment, leave `VITE_CUSTOMER_APP_URL` blank and use
+`/api` as `VITE_API_BASE_URL`; that setup serves this app under `/admin` on the
+same host as the customer site and Laravel.
+
+## Local development
+
+```bash
+npm install
+npm run dev
+```
+
+The app's local Vite server runs on port `5173` and uses `/admin/` as its asset
+base to match the repository's combined local setup.
