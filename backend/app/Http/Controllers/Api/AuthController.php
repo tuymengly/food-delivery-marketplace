@@ -7,6 +7,7 @@ use App\Models\OtpCode;
 use App\Models\Restaurant;
 use App\Models\User;
 use App\Services\OtpService;
+use App\Support\UserRoles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -55,7 +56,7 @@ class AuthController extends Controller
         $validated = $validator->validated();
         $role = $validated['role'] ?? 'customer';
 
-        $user = DB::transaction(function () use ($validated, $role): User {
+        $challenge = DB::transaction(function () use ($validated, $role, $otpService): array {
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
@@ -81,10 +82,8 @@ class AuthController extends Controller
                 ]);
             }
 
-            return $user;
+            return $otpService->issueChallenge($user, OtpCode::PURPOSE_REGISTRATION);
         });
-
-        $challenge = $otpService->issueChallenge($user, OtpCode::PURPOSE_REGISTRATION);
 
         $message = match ($role) {
             'restaurant' => 'Registration successful. Your restaurant application is pending admin approval. We sent a verification code to your email.',
@@ -105,7 +104,7 @@ class AuthController extends Controller
      * password alone is enough here. OTP still guards registration and
      * password reset (see OtpService).
      */
-    public function login(Request $request): JsonResponse
+    public function login(Request $request, OtpService $otpService): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'email' => ['required', 'string', 'email'],
@@ -130,6 +129,16 @@ class AuthController extends Controller
                     'email' => ['The provided credentials are incorrect.'],
                 ],
             ], 401);
+        }
+
+        // An abandoned public registration must not bypass email verification
+        // by signing in with the password chosen during registration.
+        if (! $user->email_verified_at && in_array(UserRoles::canonical($user), [UserRoles::USER, UserRoles::RESTAURANT_OWNER], true)) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Verify your email to continue.',
+                'data' => $otpService->issueChallenge($user, OtpCode::PURPOSE_REGISTRATION),
+            ]);
         }
 
         $token = $user->createToken('auth_token')->plainTextToken;

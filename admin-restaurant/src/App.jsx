@@ -5,7 +5,7 @@ import RestaurantRoutes from './routes/RestaurantRoutes';
 import DriverRoutes from './routes/DriverRoutes';
 import ProtectedRoute from './components/ui/ProtectedRoute';
 import {
-  bootstrapSessionFromUrlToken,
+  bootstrapSessionFromHandoff,
   CUSTOMER_APP_URL,
   hydrateSession,
   redirectToLogin,
@@ -17,7 +17,7 @@ import {
  * App bootstrap.
  *
  * This app has no login page of its own: the customer portal authenticates
- * against Laravel and hands the token over (?token=), and every start/refresh
+ * against Laravel and hands over a single-use code, and every start/refresh
  * re-asks Laravel (GET /api/user) who that token belongs to. The role that
  * decides which dashboard is shown therefore always comes from the database -
  * a role cached in localStorage is never trusted on its own.
@@ -32,7 +32,7 @@ export default function App() {
 
     (async () => {
       // 1. A session handed over from the customer portal, verified with Laravel.
-      await bootstrapSessionFromUrlToken();
+      await bootstrapSessionFromHandoff();
 
       // 2. Who does the stored token actually belong to right now?
       const user = await hydrateSession();

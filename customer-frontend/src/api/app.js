@@ -1,3 +1,5 @@
+import { handoffUrl, consumeHandoff } from './authHandoff';
+
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
   import.meta.env.VITE_API_URL ||
@@ -340,18 +342,13 @@ export const getStoredUser = () => {
  *   rider            -> admin-restaurant  /driver/dashboard
  *   admin            -> admin-restaurant  /admin/dashboard
  *
- * The admin app has no login page of its own, so the token is handed over in
- * the URL and that app re-reads the role from Laravel before routing.
+ * The admin app receives a short-lived sign-in code and verifies the user with Laravel.
  */
-export const getRoleRedirect = (roleOrUser, token) => {
+export const getRoleRedirect = (roleOrUser) => {
   const role = resolveRole(roleOrUser);
-  const tokenParam = token ? `?token=${encodeURIComponent(token)}` : '';
-
-  if (role === 'admin') return `${ADMIN_APP_URL}/admin/dashboard${tokenParam}`;
-  if (role === 'restaurant_owner') return `${ADMIN_APP_URL}/restaurant/dashboard${tokenParam}`;
-  if (role === 'rider') return `${ADMIN_APP_URL}/driver/dashboard${tokenParam}`;
-
-  // 'user' (and anything unrecognised) stays on the customer portal.
+  if (role === 'admin') return ADMIN_APP_URL + '/admin/dashboard';
+  if (role === 'restaurant_owner') return ADMIN_APP_URL + '/restaurant/dashboard';
+  if (role === 'rider') return ADMIN_APP_URL + '/driver/dashboard';
   return '/';
 };
 
@@ -364,14 +361,25 @@ const NON_CUSTOMER_ROLES = ['admin', 'restaurant_owner', 'rider'];
  * its real portal instead of leaving it able to browse the customer site.
  * Returns true when it redirected (caller should stop rendering/hydrating).
  */
-export const redirectAwayIfNotCustomer = (user) => {
+let portalTransfer;
+export const redirectAwayIfNotCustomer = async (user) => {
   const role = resolveRole(user);
   if (!NON_CUSTOMER_ROLES.includes(role)) return false;
-
-  const token = getToken();
-  clearAuthSession();
-  window.location.assign(getRoleRedirect(role, token));
-  return true;
+  if (!portalTransfer) {
+    portalTransfer = (async () => {
+      try {
+        const url = await handoffUrl(getRoleRedirect(role), getToken(), API_BASE_URL);
+        clearAuthSession();
+        window.location.assign(url);
+      } catch (error) {
+        console.warn('Could not transfer sign-in to the portal.', error);
+        clearAuthSession();
+        window.location.assign('/login?handoff_error=1');
+      }
+      return true;
+    })();
+  }
+  return portalTransfer;
 };
 
 /**
@@ -380,7 +388,7 @@ export const redirectAwayIfNotCustomer = (user) => {
  * Google OTP) so there is exactly one routing rule.
  */
 export const completeLogin = async (response, navigate) => {
-  const { user, token } = saveAuthSession(response);
+  const { user } = saveAuthSession(response);
 
   // Ask Laravel for the authoritative user before deciding where to go. If
   // that call fails (offline hiccup) the freshly returned login payload is
@@ -389,51 +397,32 @@ export const completeLogin = async (response, navigate) => {
 
   window.dispatchEvent(new Event('authChanged'));
 
-  const redirect = getRoleRedirect(verifiedUser, token);
-  if (redirect.startsWith('http')) window.location.assign(redirect);
-  else navigate(redirect);
+  if (!await redirectAwayIfNotCustomer(verifiedUser)) navigate('/');
 
   return verifiedUser;
 };
 
-// Lets a user land here after signing in on the admin-restaurant app (e.g. a
-// customer who signed in on the wrong portal) and pick up their session via a
-// one-time ?token= handoff instead of being asked to log in twice. The role is
-// re-read from Laravel, never taken from the URL.
-export const bootstrapSessionFromUrlToken = async () => {
-  const params = new URLSearchParams(window.location.search);
-  const token = params.get('token');
-  if (!token) return false;
-
-  setToken(token);
-
+// Exchange a short-lived code received from the other portal.
+export const bootstrapSessionFromHandoff = async () => {
   try {
+    const token = await consumeHandoff(API_BASE_URL);
+    if (!token) return false;
+    setToken(token);
     const response = await apiRequest('/user');
-    const user = response?.data?.user || null;
-
-    if (!user) throw new Error('No user returned for the handed-over token.');
-
+    const user = response?.data?.user;
+    if (!user) throw new Error('No user returned for sign-in.');
     persistSessionUser(user);
-
-    // A restaurant_owner/rider/admin token handed to this app (e.g. someone
-    // pasting the admin portal's URL) must not sit here as a browsable
-    // customer session - it belongs on the other portal.
-    if (redirectAwayIfNotCustomer(user)) return true;
+    await redirectAwayIfNotCustomer(user);
   } catch (error) {
-    console.warn('Failed to bootstrap session from token handoff:', error);
+    console.warn('Failed to exchange sign-in code.', error);
     clearAuthSession();
-  } finally {
-    params.delete('token');
-    const query = params.toString();
-    window.history.replaceState({}, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
   }
-
   return true;
 };
 
 // "Continue with Google" - a plain browser redirect (not a fetch call), so
 // this builds the URL; GoogleAuthController verifies the Google email and
-// hands the browser back here with a one-time token for session bootstrap.
+// hands the browser back here with a one-time code for session bootstrap.
 const GOOGLE_ROLES = ['customer', 'restaurant'];
 
 export const getGoogleAuthUrl = (role = 'customer') => {

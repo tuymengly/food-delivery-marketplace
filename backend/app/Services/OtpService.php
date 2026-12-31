@@ -26,6 +26,12 @@ class OtpService
      */
     public function issueChallenge(User $user, string $purpose): array
     {
+        // The log and array transports cannot deliver a code to the user.
+        // Never write plaintext verification codes to production logs.
+        if (app()->isProduction() && in_array(config('mail.default'), ['log', 'array'], true)) {
+            abort(503, 'Verification email is temporarily unavailable.');
+        }
+
         OtpCode::where('user_id', $user->id)
             ->where('purpose', $purpose)
             ->whereNull('consumed_at')

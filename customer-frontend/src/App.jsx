@@ -25,7 +25,7 @@ import Profile from './pages/Profile';
 import VerifyOtp from './pages/VerifyOtp';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
-import { bootstrapSessionFromUrlToken, hydrateAuthSession, redirectAwayIfNotCustomer } from './api/app';
+import { bootstrapSessionFromHandoff, hydrateAuthSession, redirectAwayIfNotCustomer } from './api/app';
 
 import AOS from 'aos';
 
@@ -91,9 +91,9 @@ const App = () => {
 
   useEffect(() => {
     (async () => {
-      const didBootstrap = await bootstrapSessionFromUrlToken();
+      const didBootstrap = await bootstrapSessionFromHandoff();
       const user = await hydrateAuthSession();
-      if (user && redirectAwayIfNotCustomer(user)) return;
+      if (user && await redirectAwayIfNotCustomer(user)) return;
       if (didBootstrap) window.dispatchEvent(new Event('authChanged'));
     })();
   }, []);

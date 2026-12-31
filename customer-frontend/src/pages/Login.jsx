@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaEnvelope, FaLock, FaEye, FaEyeSlash } from 'react-icons/fa';
-import { completeLogin, loginUser } from '../api/app';
+import { completeLogin, loginUser, saveOtpChallenge } from '../api/app';
 import GoogleButton from '../components/GoogleButton';
 import brandLogo from '../assets/icon/logo_no_bg.png';
 
@@ -63,7 +63,13 @@ const Login = () => {
       // its role. completeLogin() re-confirms that user via GET /api/user
       // before redirecting, so the dashboard is chosen by the database role -
       // never by anything a previous session left in localStorage.
-      await completeLogin(await loginUser(formData), navigate);
+      const response = await loginUser(formData);
+      if (response.data?.challenge_token) {
+        const challenge = saveOtpChallenge(response);
+        navigate('/verify-otp', { state: { challenge } });
+      } else {
+        await completeLogin(response, navigate);
+      }
     } catch (requestError) {
       setError(requestError.response?.data?.message || requestError.message);
       setLoading(false);

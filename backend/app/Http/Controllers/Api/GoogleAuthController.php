@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Restaurant;
 use App\Models\User;
+use App\Services\AuthHandoffService;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,12 +39,7 @@ class GoogleAuthController extends Controller
     /**
      * Step 1: send the browser to Google's consent screen.
      *
-     * The intended role travels in the OAuth `state` param (not trusted for
-     * anything privileged - see callback(), which re-validates it against
-     * the same whitelist regardless of what arrives). Socialite's
-     * ->stateless() is used so this works without a shared session between
-     * the frontend origin and this API, matching the rest of the API being
-     * stateless/token-based.
+     * Bind the random OAuth state and requested role to the API session.
      */
     public function redirect(Request $request): RedirectResponse
     {
@@ -55,10 +51,9 @@ class GoogleAuthController extends Controller
 
         $role = $this->sanitizeRole($request->query('role'));
 
-        $state = base64_encode(json_encode([
-            'role' => $role,
-            'nonce' => Str::random(24),
-        ]));
+        $state = Str::random(40);
+        $request->session()->put('google_oauth_state', $state);
+        $request->session()->put('google_oauth_role', $role);
 
         return Socialite::driver('google')
             ->stateless()
@@ -78,12 +73,19 @@ class GoogleAuthController extends Controller
      * this failure hard to diagnose from the frontend alone. The specific
      * exception is always logged server-side (never sent to the browser).
      */
-    public function callback(Request $request): RedirectResponse
+    public function callback(Request $request, AuthHandoffService $handoffs): RedirectResponse
     {
         if (! $this->isGoogleConfigured()) {
             Log::error('Google OAuth callback blocked: GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET is not set in .env.');
 
             return $this->toLogin('not_configured');
+        }
+
+        $expectedState = $request->session()->pull('google_oauth_state');
+        $role = $request->session()->pull('google_oauth_role');
+        $returnedState = $request->query('state');
+        if (! is_string($expectedState) || ! is_string($returnedState) || ! hash_equals($expectedState, $returnedState)) {
+            return $this->toLogin('invalid_state');
         }
 
         try {
@@ -130,7 +132,7 @@ class GoogleAuthController extends Controller
             return $this->toLogin('email_not_verified');
         }
 
-        $requestedRole = $this->sanitizeRole($this->decodeStateRole($request->query('state')));
+        $requestedRole = $this->sanitizeRole(is_string($role) ? $role : null);
 
         // Look up any existing account first (plain reads - no need for a
         // transaction here). Google sign-in is a public/customer-facing
@@ -219,7 +221,7 @@ class GoogleAuthController extends Controller
 
         $customerAppUrl = rtrim(config('marketplace.customer_app_url'), '/');
 
-        return redirect()->away($customerAppUrl . '/?token=' . rawurlencode($token));
+        return redirect()->away($customerAppUrl . '/#handoff=' . $handoffs->issue($token));
     }
 
     private function isGoogleConfigured(): bool
@@ -240,15 +242,5 @@ class GoogleAuthController extends Controller
         return in_array($role, self::ALLOWED_ROLES, true) ? $role : 'customer';
     }
 
-    private function decodeStateRole(?string $state): ?string
-    {
-        if (! $state) {
-            return null;
-        }
-
-        $decoded = json_decode(base64_decode($state, true) ?: '', true);
-
-        return is_array($decoded) ? ($decoded['role'] ?? null) : null;
-    }
 
 }

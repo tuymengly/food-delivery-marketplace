@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AddressController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\AuthHandoffController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\DashboardController;
@@ -43,8 +44,9 @@ Route::post('/auth/otp/resend', [AuthController::class, 'resendOtp'])->middlewar
 // Only ever creates/links 'customer' or 'restaurant' accounts; see
 // GoogleAuthController for the role whitelist enforced server-side. Google
 // verified emails are marked verified and receive a token without OTP.
-Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->middleware('throttle:20,1');
-Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:20,1');
+Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->middleware(['web', 'throttle:20,1']);
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware(['web', 'throttle:20,1']);
+Route::post('/auth/handoff/exchange', [AuthHandoffController::class, 'exchange'])->middleware('throttle:30,1');
 
 // Protected Routes (Sanctum Auth)
 //
@@ -54,6 +56,7 @@ Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->
 // localStorage or typing a URL can't get a customer into restaurant-owner,
 // rider or admin endpoints.
 Route::middleware('auth:sanctum')->group(function (): void {
+    Route::post('/auth/handoff', [AuthHandoffController::class, 'issue'])->middleware('throttle:30,1');
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
     Route::put('/profile', [AuthController::class, 'updateUserProfile']);

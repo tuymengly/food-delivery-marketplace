@@ -47,17 +47,19 @@ class GoogleAuthTest extends TestCase
 
     private function stateFor(string $role): string
     {
-        return base64_encode(json_encode(['role' => $role, 'nonce' => 'test']));
+        $state = \Illuminate\Support\Str::random(40);
+        $this->withSession(['google_oauth_state' => $state, 'google_oauth_role' => $role]);
+        return $state;
     }
 
     private function tokenFromLocation(?string $location): string
     {
         $this->assertNotNull($location);
-        parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
-
-        $this->assertNotEmpty($query['token'] ?? null, 'Expected the Google callback to hand off an auth token.');
-
-        return $query['token'];
+        parse_str((string) parse_url($location, PHP_URL_FRAGMENT), $fragment);
+        $this->assertNotEmpty($fragment['handoff'] ?? null);
+        $this->assertNull(parse_url($location, PHP_URL_QUERY));
+        return $this->postJson('/api/auth/handoff/exchange', ['code' => $fragment['handoff']])
+            ->assertOk()->json('data.token');
     }
 
     public function test_redirect_endpoint_sends_browser_to_google(): void
@@ -230,11 +232,8 @@ class GoogleAuthTest extends TestCase
         $response = $this->get('/api/auth/google/redirect?role=admin');
         $response->assertRedirect();
 
-        $location = $response->headers->get('Location');
-        parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
-        $decoded = json_decode(base64_decode($query['state']), true);
+        $response->assertSessionHas('google_oauth_role', 'customer');
 
-        $this->assertSame('customer', $decoded['role']);
     }
 
     public function test_invalid_google_authentication_redirects_to_login_with_error(): void
@@ -360,7 +359,7 @@ class GoogleAuthTest extends TestCase
         $response = $this->get('/api/auth/google/callback?state=' . $this->stateFor('customer'));
 
         $location = $response->headers->get('Location');
-        $this->assertStringStartsWith('http://customer.test/?token=', $location);
+        $this->assertStringStartsWith('http://customer.test/#handoff=', $location);
         $this->tokenFromLocation($location);
         $this->assertStringNotContainsString('admin.test', $location);
     }
@@ -377,7 +376,7 @@ class GoogleAuthTest extends TestCase
         $response = $this->get('/api/auth/google/callback?state=' . $this->stateFor('restaurant'));
 
         $location = $response->headers->get('Location');
-        $this->assertStringStartsWith('http://customer.test/?token=', $location);
+        $this->assertStringStartsWith('http://customer.test/#handoff=', $location);
         $this->tokenFromLocation($location);
         $this->assertStringNotContainsString('admin.test', $location);
     }
