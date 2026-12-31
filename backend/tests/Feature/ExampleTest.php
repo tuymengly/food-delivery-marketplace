@@ -7,13 +7,14 @@ use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_the_api_root_returns_service_information(): void
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        $response->assertOk()->assertExactJson([
+            'service' => 'Food Delivery Marketplace API',
+            'status' => 'ok',
+            'health' => '/up',
+        ]);
     }
 }
