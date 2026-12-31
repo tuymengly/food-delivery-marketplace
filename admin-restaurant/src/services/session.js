@@ -1,3 +1,5 @@
+import { handoffUrl, consumeHandoff } from './authHandoff';
+
 /* ---------------------------------------------------------------------------
  * Authentication session
  *
@@ -156,10 +158,19 @@ export const redirectToLogin = () => {
  * they are not asked to log in twice. Only the token travels - that app
  * re-reads the role from Laravel itself.
  */
-export const redirectToCustomerApp = (token = getToken()) => {
-  clearSession();
-  const query = token ? `?token=${encodeURIComponent(token)}` : '';
-  window.location.assign(`${CUSTOMER_APP_URL}/${query}`);
+let transferringToCustomer = false;
+export const redirectToCustomerApp = async (token = getToken()) => {
+  if (transferringToCustomer) return;
+  transferringToCustomer = true;
+  try {
+    const url = await handoffUrl(CUSTOMER_APP_URL + '/', token, API_BASE_URL);
+    clearSession();
+    window.location.assign(url);
+  } catch (error) {
+    console.warn('Could not transfer sign-in to the customer portal.', error);
+    clearSession();
+    window.location.assign(CUSTOMER_APP_URL + '/login?handoff_error=1');
+  }
 };
 
 /** Route a verified user to the dashboard their Laravel role owns. */
@@ -244,31 +255,17 @@ export const hydrateSession = async () => {
   }
 };
 
-/**
- * Store a session handed over from the customer portal via ?token=. The role
- * is then read back from Laravel (never from the URL) by hydrateSession().
- */
-export const bootstrapSessionFromUrlToken = async () => {
-  const params = new URLSearchParams(window.location.search);
-  const incomingToken = params.get('token');
-
-  if (!incomingToken) return false;
-
-  setToken(incomingToken);
-
+// Exchange a short-lived code received from the customer portal.
+export const bootstrapSessionFromHandoff = async () => {
   try {
-    const user = await hydrateSession();
-
-    if (!user) throw new Error('Laravel rejected the handed-over token.');
+    const token = await consumeHandoff(API_BASE_URL);
+    if (!token) return false;
+    setToken(token);
+    if (!await hydrateSession()) throw new Error('Laravel rejected the sign-in.');
   } catch (error) {
-    console.warn('Failed to bootstrap session from token handoff:', error);
+    console.warn('Failed to exchange sign-in code.', error);
     clearSession();
-  } finally {
-    params.delete('token');
-    const query = params.toString();
-    window.history.replaceState({}, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
   }
-
   return true;
 };
 
